@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F.L.A.S.H. - SHS Student Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"
+    />
+    <style>
+      :root {
+        --ultra: #2a3fff;
+        --ultra-2: #1f31d6;
+        --deep: #0e1a66;
+        --flash: #ffd426;
+        --canvas: #edf0f9;
+        --line: #dce1f1;
+        --ink: #0f1533;
+        --muted: #5b6386;
+        --ok: #0e9f6e;
+        --bad: #e03e4e;
+        --warn: #b87400;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font:
+          15px/1.5 "Instrument Sans",
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      .d {
+        font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ultra);
+        outline-offset: 2px;
+      }
+      .side :focus-visible {
+        outline-color: var(--flash);
+      }
+      .app {
+        display: flex;
+        height: 100vh;
+      }
+      .side {
+        width: 252px;
+        background: var(--deep);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 22px 14px;
+        flex-shrink: 0;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 10px 28px;
+        font:
+          700 21px "Bricolage Grotesque",
+          sans-serif;
+      }
+      .bolt {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--flash);
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        transform: rotate(-6deg);
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 12px;
+        background: none;
+        color: #b9c2f5;
+        font-weight: 500;
+        text-align: left;
+        text-decoration: none;
+        transition: background 0.15s;
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.09);
+        color: #fff;
+      }
+      .nav a.on {
+        background: #fff;
+        color: var(--deep);
+        font-weight: 600;
+      }
+      .nav i {
+        font-size: 19px;
+      }
+      .me {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        position: relative;
+        cursor: pointer;
+        user-select: none;
+      }
+      .me:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .av {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--flash);
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .who {
+        min-width: 0;
+        flex: 1;
+      }
+      .who b,
+      .who small {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .who small {
+        color: #b9c2f5;
+        font-size: 12px;
+      }
+      .logout-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% + 8px);
+        min-width: 170px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 6px;
+        box-shadow: 0 10px 30px rgba(14, 26, 102, 0.35);
+        z-index: 60;
+        display: none;
+      }
+      .logout-menu.on {
+        display: block;
+      }
+      .logout-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: var(--bad);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .logout-menu a:hover {
+        background: #fde4e7;
+      }
+      .main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 34px 44px 56px;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .head h1 {
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      .head p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+      .right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 99px;
+        background: #fff;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      .pad {
+        padding: 26px;
+      }
+      .sec {
+        font-size: 18px;
+        margin: 0 0 14px;
+      }
+      .sec-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .sec-row .sec {
+        margin: 0;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 12px;
+        font-weight: 600;
+        background: var(--ultra);
+        color: #fff;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--ultra-2);
+      }
+      .btn.flash {
+        background: var(--flash);
+        color: var(--deep);
+      }
+      .btn.flash:hover {
+        background: #ffe066;
+      }
+      .btn.ghost {
+        background: none;
+        color: var(--ultra);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .btn.ghost:hover {
+        background: #f4f6fe;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 11px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .tag.ok {
+        background: #ddf6ec;
+        color: #07704d;
+      }
+      .tag.info {
+        background: #e4e8ff;
+        color: #1f31d6;
+      }
+      .tag.warn {
+        background: #fff2cc;
+        color: #8a5800;
+      }
+      .tag.bad {
+        background: #fde4e7;
+        color: #8f1c2b;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .filter-bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+      .filter-bar select {
+        padding: 9px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 140px 1fr auto;
+        gap: 24px;
+        align-items: center;
+        padding: 22px 26px;
+        margin-bottom: 14px;
+      }
+      .slot.next {
+        border-left: 6px solid var(--ultra);
+      }
+      .slot .t {
+        font:
+          700 24px/1 "Bricolage Grotesque",
+          sans-serif;
+      }
+      .slot .t small {
+        display: block;
+        font: 500 13px "Instrument Sans";
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .slot h3 {
+        font-size: 21px;
+      }
+      .slot p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .center {
+        max-width: 480px;
+        margin: 40px auto;
+        text-align: center;
+        padding: 40px 34px;
+      }
+      .center > i {
+        font-size: 52px;
+        color: var(--ultra);
+      }
+      .center h3 {
+        font-size: 24px;
+        margin: 10px 0 8px;
+      }
+      .center p {
+        color: var(--muted);
+        margin: 0 0 22px;
+      }
+      .note {
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        font-size: 13.5px;
+      }
+      .note.bad {
+        background: #fde4e7;
+        color: #8f1c2b;
+      }
+      .note.info {
+        background: #e4e8ff;
+        color: #1b2bb8;
+      }
+      .note.ok {
+        background: #ddf6ec;
+        color: #07704d;
+      }
+      .note b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .stat-card small {
+        display: block;
+        color: var(--muted);
+        font-size: 12.5px;
+        margin-bottom: 6px;
+      }
+      .stat-card b {
+        font:
+          700 20px/1.2 "Bricolage Grotesque",
+          sans-serif;
+        color: var(--ink);
+      }
+      .live-qr-card {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 22px;
+        align-items: center;
+        padding: 22px 26px;
+        margin-bottom: 20px;
+        border-left: 6px solid var(--ok);
+      }
+      .qr-box {
+        width: 148px;
+        height: 148px;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        display: grid;
+        place-items: center;
+        padding: 8px;
+        flex-shrink: 0;
+      }
+      .qr-box canvas,
+      .qr-box img {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .qr-stage {
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        background: #f8faff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+      }
+      .cam-stage {
+        border: 1.5px dashed var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        background: #f8faff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+      }
+      video#idCamVideo {
+        width: 100%;
+        max-height: 280px;
+        border-radius: 12px;
+        background: #0f1533;
+        object-fit: cover;
+      }
+      .checkin-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .mode-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .mode-btn {
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        background: #f6f8fd;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .mode-btn.on {
+        background: var(--ultra);
+        border-color: var(--ultra);
+        color: #fff;
+      }
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-weight: 600;
+        font-size: 13.5px;
+        margin-bottom: 6px;
+      }
+      .field select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .log-item {
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #f8faff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .log-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 960px) {
+        .checkin-grid {
+          grid-template-columns: 1fr;
+        }
+        .live-qr-card {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 900px) {
+        .main {
+          padding: 26px 22px 48px;
+        }
+        .slot {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 820px) {
+        .side {
+          width: 72px;
+          padding: 18px 10px;
+        }
+        .side .nav span,
+        .side .logo span:last-child,
+        .who {
+          display: none;
+        }
+        .logo {
+          padding-bottom: 22px;
+          justify-content: center;
+        }
+        .nav a {
+          justify-content: center;
+        }
+        .me {
+          padding: 8px;
+          justify-content: center;
+        }
+      }
+    </style>
+    <script src="resources/js/portal-auth.js"></script>
+    <script src="resources/js/idle-timeout.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="side">
+        <div class="logo">
+          <span class="bolt"><i class="ph-fill ph-lightning"></i></span
+          ><span>F.L.A.S.H.</span>
+        </div>
+        <nav class="nav" id="nav" aria-label="Student Navigation">
+          <a href="#classes" data-v="classes" class="on">
+            <i class="ph ph-books"></i><span>My Classes</span>
+          </a>
+          <a href="#checkin" data-v="checkin">
+            <i class="ph ph-qr-code"></i><span>Scan QR</span>
+          </a>
+          <a href="#records" data-v="records">
+            <i class="ph ph-clipboard-text"></i><span>Attendance Records</span>
+          </a>
+        </nav>
+        <div class="me" id="meMenuTrigger" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">
+          <div class="av" id="uav">S</div>
+          <div class="who">
+            <b id="uname">Student</b>
+            <small id="urole">SHS Student</small>
+          </div>
+          <div class="logout-menu" id="logoutMenu">
+            <a href="index.html"><i class="ph ph-sign-out"></i>Log out</a>
+          </div>
+        </div>
+      </aside>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+
+      const STORAGE_KEY = "flash.demo.shared-session";
+      const LOG_STORAGE_KEY = "flash.student.checkin-history";
+
+      let currentUser = null;
+      let currentView = "classes";
+      let checkinMode = "phone"; // "phone" = phone QR display | "id_qr" = PC camera scans physical ID back QR
+      let studentProfile = null;
+      let shsStudentInfo = null;
+      let enrolledCourses = [];
+      let loadingEnrolled = false;
+      let enrolledError = "";
+      let checkinFeedback = null;
+      let locationStatusLabel = "Checking location...";
+      let latestCoords = { lat: null, lng: null };
+      let dbAttendanceRecords = [];
+      let loadingRecords = false;
+      let recordsError = "";
+      let idCamStream = null;
+      let idScanInterval = null;
+      let idScanCanvas = null;
+      let idScanCtx = null;
+      let idScanLocked = false;
+
+      function getSupabaseClient() {
+        return window.FlashBackend?.supabase || null;
+      }
+
+      function clockTime() {
+        return new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function todayLabel() {
+        return new Date().toLocaleDateString([], {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      setInterval(() => {
+        document
+          .querySelectorAll(".clk span")
+          .forEach((el) => (el.textContent = clockTime()));
+        document
+          .querySelectorAll(".today-date")
+          .forEach((el) => (el.textContent = todayLabel()));
+        if (currentView === "classes") {
+          renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
+        } else if (currentView === "checkin" && checkinMode === "phone") {
+          renderScanTabQr();
+        }
+      }, 1000);
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) {
+          switchStudentView(currentView);
+        }
+      });
+
+      function pageHeader(title, subtitle, extra = "") {
+        return `
+          <header class="head">
+            <div>
+              <h1>${title}</h1>
+              <p>${subtitle}</p>
+            </div>
+            <div class="right">
+              ${extra}
+              <span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${todayLabel()}</span></span>
+              <span class="chip clk"><i class="ph ph-clock"></i><span>${clockTime()}</span></span>
+            </div>
+          </header>
+        `;
+      }
+
+      function readSharedSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.id !== "string") return null;
+          if (Number.isFinite(parsed.end) && parsed.end <= Date.now()) {
+            return null;
+          }
+          if (!Array.isArray(parsed.checkins)) parsed.checkins = [];
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveSharedSession(session) {
+        session.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      }
+
+      function isStudentEnrolledInSession(session) {
+        if (!session) return false;
+        if (!enrolledCourses.length) return true;
+        const sessCourse = String(session.course || "").toLowerCase();
+        return enrolledCourses.some((c) => {
+          const code = String(c.course_code || "").toLowerCase();
+          const name = String(c.course_name || "").toLowerCase();
+          const combined = `${code} - ${name}`.toLowerCase();
+          return (
+            (code && sessCourse.includes(code)) ||
+            (name && sessCourse.includes(name)) ||
+            sessCourse === combined
+          );
+        });
+      }
+
+      function getSessionQrPayload() {
+        const sess = readSharedSession();
+        if (!sess) return "";
+        const tick = Math.floor(Date.now() / 30000);
+        return JSON.stringify({
+          sessionId: sess.id,
+          course: sess.course,
+          tick,
+          expiresAt: (tick + 1) * 30000,
+        });
+      }
+
+      function drawQrFallbackSvg(targetEl, text) {
+        const len = Math.max(21, Math.min(37, 21 + (text.length % 17)));
+        const cells = [];
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        function isFinder(r, c) {
+          return (
+            (r < 7 && c < 7) ||
+            (r < 7 && c >= len - 7) ||
+            (r >= len - 7 && c < 7)
+          );
+        }
+
+        for (let r = 0; r < len; r++) {
+          for (let c = 0; c < len; c++) {
+            let dark = false;
+            if (isFinder(r, c)) {
+              const br = r >= len - 7 ? r - (len - 7) : r;
+              const bc = c >= len - 7 ? c - (len - 7) : c;
+              const edge = br === 0 || br === 6 || bc === 0 || bc === 6;
+              const center = br >= 2 && br <= 4 && bc >= 2 && bc <= 4;
+              dark = edge || center;
+            } else {
+              const mix =
+                ((r * 31 + c * 17 + (hash >>> ((r + c) % 16))) >>> 0) % 7;
+              dark = mix < 3;
+            }
+            if (dark) {
+              cells.push(
+                `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f1533"/>`,
+              );
+            }
+          }
+        }
+
+        targetEl.innerHTML = `<svg viewBox="0 0 ${len} ${len}" width="128" height="128" shape-rendering="crispEdges" aria-label="QR Code"><rect width="${len}" height="${len}" fill="#ffffff"/>${cells.join("")}</svg>`;
+      }
+
+      function renderQrIntoElement(box, payload) {
+        if (!box) return;
+        if (!payload) {
+          box.innerHTML = `<span style="font-size:12px;color:var(--muted);text-align:center">No active session QR</span>`;
+          return;
+        }
+        box.innerHTML = "";
+        if (typeof window.QRCode === "function") {
+          try {
+            new window.QRCode(box, {
+              text: payload,
+              width: 128,
+              height: 128,
+              correctLevel: window.QRCode.CorrectLevel.M,
+            });
+            return;
+          } catch {
+            // Fallback below
+          }
+        }
+        drawQrFallbackSvg(box, payload);
+      }
+
+      function renderScanTabQr() {
+        const box = $("#scanTabQrBox");
+        if (!box) return;
+        renderQrIntoElement(box, getSessionQrPayload());
+      }
+
+      function stopPhysicalIdCamera() {
+        if (idScanInterval) {
+          clearInterval(idScanInterval);
+          idScanInterval = null;
+        }
+        if (idCamStream) {
+          idCamStream.getTracks().forEach((track) => track.stop());
+          idCamStream = null;
+        }
+        idScanLocked = false;
+      }
+
+      function extractQrHashFromScannedText(rawQrText) {
+        const cleaned = String(rawQrText || "").trim();
+        if (!cleaned) return "";
+        try {
+          const parsed = JSON.parse(cleaned);
+          if (parsed && typeof parsed === "object") {
+            return String(
+              parsed.qr_code_hash || parsed.qrHash || parsed.token || "",
+            ).trim();
+          }
+        } catch {
+          // Plain QR string (e.g., FLASH-...)
+        }
+        return cleaned;
+      }
+
+      async function resolveTargetQrHash(rawQrText, sb) {
+        const extracted = extractQrHashFromScannedText(rawQrText);
+        if (extracted && extracted.startsWith("FLASH-")) {
+          return extracted;
+        }
+
+        // If scanning a physical ID QR or custom QR during testing, resolve active session in DB or shared session
+        const activeSession = readSharedSession();
+        if (activeSession?.qr_code_hash) {
+          return activeSession.qr_code_hash;
+        }
+
+        if (sb) {
+          const { data: sessions } = await sb
+            .from("class_sessions")
+            .select("qr_code_hash, course_id, started_at, expires_at")
+            .eq("is_active", true)
+            .order("started_at", { ascending: false })
+            .limit(1);
+
+          if (Array.isArray(sessions) && sessions.length > 0 && sessions[0].qr_code_hash) {
+            return sessions[0].qr_code_hash;
+          }
+        }
+
+        return extracted;
+      }
+
+      // Validates scanned QR and saves real attendance record to Supabase attendance_logs
+      async function validateAndRecordQr(rawQrText, methodLabel) {
+        const cleaned = String(rawQrText || "").trim();
+        if (!cleaned) return false;
+
+        const sb = getSupabaseClient();
+        const submitFn = window.FlashBackend?.submitStudentCheckin;
+
+        if (!sb || typeof submitFn !== "function") {
+          checkinFeedback = {
+            type: "bad",
+            title: "Backend Unavailable",
+            msg: "Supabase or attendance service is not ready yet. Please refresh and try again.",
+          };
+          return true;
+        }
+
+        const authEmail =
+          currentUser?.email ||
+          (await sb.auth.getUser())?.data?.user?.email ||
+          null;
+
+        let studentUuid = studentProfile?.user_id || currentUser?.id || null;
+        if (!studentUuid && authEmail) {
+          const { data: uRow } = await sb
+            .from("users")
+            .select("user_id, email, first_name, last_name")
+            .ilike("email", authEmail)
+            .maybeSingle();
+          if (uRow) {
+            studentProfile = uRow;
+            studentUuid = uRow.user_id;
+          }
+        }
+
+        if (!studentUuid) {
+          checkinFeedback = {
+            type: "bad",
+            title: "Student Account Not Found",
+            msg: "Could not identify your student account in Supabase users. Please sign in again.",
+          };
+          return true;
+        }
+
+        const qrHash = await resolveTargetQrHash(cleaned, sb);
+        if (!qrHash) {
+          checkinFeedback = {
+            type: "bad",
+            title: "Invalid QR Code",
+            msg: "No valid QR hash or active session QR could be resolved.",
+          };
+          return true;
+        }
+
+        const isIdMode = String(methodLabel || "").toLowerCase().includes("id");
+        const dbMode = isIdMode ? "Barcode" : "QR";
+
+        const result = await submitFn({
+          qrHash,
+          studentId: studentUuid,
+          mode: dbMode,
+          lat: latestCoords.lat,
+          lng: latestCoords.lng,
+        });
+
+        if (result?.error) {
+          checkinFeedback = {
+            type: "bad",
+            title: "Check-In Not Saved to Database",
+            msg: result.error,
+          };
+          return true;
+        }
+
+        const savedLog = result?.log || {};
+        const statusLabel = result?.status || savedLog.status || "Present";
+        const selectedCourseVal =
+          $("#checkinCourseSelect")?.value ||
+          readSharedSession()?.course ||
+          "Class Session";
+        const studentName = getResolvedStudentName();
+        const studentEmail = studentProfile?.email || currentUser?.email || "";
+        const studentNo = shsStudentInfo?.student_id_number || "SHS-STUDENT";
+        const now = Date.now();
+
+        const entry = {
+          name: studentName,
+          email: studentEmail,
+          studentIdNumber: studentNo,
+          scannedQr: cleaned,
+          method: `${dbMode} (${statusLabel})`,
+          status: statusLabel,
+          course: selectedCourseVal,
+          locationStatus: locationStatusLabel,
+          at: now,
+          logId: savedLog.attendance_id || null,
+        };
+
+        const activeSession = readSharedSession();
+        if (activeSession) {
+          const alreadyInLocal = (activeSession.checkins || []).some(
+            (c) =>
+              (studentEmail &&
+                String(c.email || "").toLowerCase() ===
+                  studentEmail.toLowerCase()) ||
+              String(c.name || "").toLowerCase() === studentName.toLowerCase(),
+          );
+          if (!alreadyInLocal) {
+            activeSession.checkins.push(entry);
+            saveSharedSession(activeSession);
+          }
+        }
+
+        saveCheckinRecord({
+          ...entry,
+          sessionId: savedLog.session_id || activeSession?.id || null,
+        });
+
+        await loadStudentAttendanceRecords();
+
+        checkinFeedback = {
+          type: "ok",
+          title: `Saved to Database (${statusLabel})`,
+          msg: `${studentName} recorded in attendance_logs as ${statusLabel} via ${dbMode}.`,
+        };
+        return true;
+      }
+
+      async function detectQrFromVideoFrame(videoEl) {
+        if (!videoEl || videoEl.readyState < 2) return null;
+
+        if ("BarcodeDetector" in window) {
+          try {
+            const detector = new window.BarcodeDetector({
+              formats: ["qr_code"],
+            });
+            const found = await detector.detect(videoEl);
+            if (found && found.length > 0 && found[0].rawValue) {
+              return String(found[0].rawValue).trim();
+            }
+          } catch {
+            // Fall back to jsQR below
+          }
+        }
+
+        if (typeof window.jsQR === "function") {
+          const w = videoEl.videoWidth;
+          const h = videoEl.videoHeight;
+          if (w > 0 && h > 0) {
+            if (!idScanCanvas) {
+              idScanCanvas = document.createElement("canvas");
+              idScanCtx = idScanCanvas.getContext("2d", {
+                willReadFrequently: true,
+              });
+            }
+            idScanCanvas.width = w;
+            idScanCanvas.height = h;
+            idScanCtx.drawImage(videoEl, 0, 0, w, h);
+            const imgData = idScanCtx.getImageData(0, 0, w, h);
+            const decoded = window.jsQR(
+              imgData.data,
+              imgData.width,
+              imgData.height,
+              { inversionAttempts: "attemptBoth" },
+            );
+            if (decoded && decoded.data) {
+              return String(decoded.data).trim();
+            }
+          }
+        }
+
+        return null;
+      }
+
+      // Opens PC camera in Physical ID QR mode and auto-records once a QR is detected
+      async function startPhysicalIdQrCamera() {
+        stopPhysicalIdCamera();
+        const videoEl = $("#idCamVideo");
+        const statusEl = $("#idCamStatus");
+
+        if (!navigator.mediaDevices?.getUserMedia || !videoEl) {
+          if (statusEl) {
+            statusEl.textContent = "Camera is not available on this device.";
+          }
+          return;
+        }
+
+        try {
+          idCamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false,
+          });
+          videoEl.srcObject = idCamStream;
+          await videoEl.play();
+          idScanLocked = false;
+
+          if (statusEl) {
+            statusEl.textContent =
+              "PC Camera active: hold the QR code at the back of your physical ID in front of the camera (any QR accepted for now).";
+          }
+
+          idScanInterval = setInterval(async () => {
+            if (idScanLocked || checkinMode !== "id_qr" || currentView !== "checkin") {
+              return;
+            }
+            const qrData = await detectQrFromVideoFrame(videoEl);
+            if (!qrData) return;
+
+            idScanLocked = true;
+            if (statusEl) {
+              statusEl.textContent = "QR detected! Saving attendance to database...";
+            }
+            const recorded = await validateAndRecordQr(
+              qrData,
+              `Physical ID QR (${qrData})`,
+            );
+            stopPhysicalIdCamera();
+
+            if (recorded) {
+              $("#main").innerHTML = renderStudentView("checkin");
+            } else {
+              idScanLocked = false;
+            }
+          }, 300);
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = `Unable to open camera: ${err?.message || "Permission denied or no camera found."}`;
+          }
+        }
+      }
+
+      function readCheckinHistory() {
+        try {
+          const raw = localStorage.getItem(LOG_STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCheckinRecord(record) {
+        const current = readCheckinHistory();
+        current.unshift(record);
+        localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(current.slice(0, 30)));
+      }
+
+      function detectLocationStatus() {
+        if (!navigator.geolocation) {
+          locationStatusLabel = "Location unavailable";
+          const badge = $("#locStatusBadge");
+          if (badge) badge.textContent = locationStatusLabel;
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords || {};
+            if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+              latestCoords = { lat: latitude, lng: longitude };
+            }
+            const dLat = (latitude - 14.5311) * 111;
+            const dLng = (longitude - 121.0218) * 107;
+            const distKm = Math.sqrt(dLat * dLat + dLng * dLng);
+            locationStatusLabel = distKm <= 0.6 ? "Onsite" : "Online";
+            const badge = $("#locStatusBadge");
+            if (badge) badge.textContent = locationStatusLabel;
+          },
+          () => {
+            locationStatusLabel = "Location unavailable";
+            const badge = $("#locStatusBadge");
+            if (badge) badge.textContent = locationStatusLabel;
+          },
+          { timeout: 4000, maximumAge: 15000 },
+        );
+      }
+
+      async function loadStudentEnrolledClasses() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+
+        loadingEnrolled = true;
+        enrolledError = "";
+        if (currentView === "classes") {
+          $("#main").innerHTML = renderStudentView("classes");
+          renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
+        }
+
+        try {
+          const authEmail =
+            currentUser?.email ||
+            (await sb.auth.getUser())?.data?.user?.email ||
+            null;
+
+          let userRow = null;
+          if (authEmail) {
+            const { data: uData, error: uErr } = await sb
+              .from("users")
+              .select("user_id, email, first_name, last_name, role")
+              .ilike("email", authEmail)
+              .maybeSingle();
+            if (uErr) throw uErr;
+            userRow = uData;
+          }
+
+          studentProfile = userRow;
+          const studentUuid = userRow?.user_id || currentUser?.id || null;
+
+          if (!studentUuid) {
+            enrolledCourses = [];
+            return;
+          }
+
+          const { data: shsData, error: shsErr } = await sb
+            .from("shs_students")
+            .select("student_id, student_id_number, grade_level, strand")
+            .eq("student_id", studentUuid)
+            .maybeSingle();
+          if (shsErr) {
+            console.warn("SHS student info warning:", shsErr.message);
+          }
+          shsStudentInfo = shsData || null;
+
+          const { data: enrollmentRows, error: enrErr } = await sb
+            .from("course_enrollments")
+            .select("enrollment_id, course_id, student_id, enrolled_at")
+            .eq("student_id", studentUuid)
+            .order("enrolled_at", { ascending: false });
+          if (enrErr) throw enrErr;
+
+          const enrollments = Array.isArray(enrollmentRows)
+            ? enrollmentRows
+            : [];
+          const courseIds = [
+            ...new Set(enrollments.map((r) => r.course_id).filter(Boolean)),
+          ];
+
+          if (courseIds.length === 0) {
+            enrolledCourses = [];
+            return;
+          }
+
+          const { data: courseRows, error: crsErr } = await sb
+            .from("courses")
+            .select(
+              "course_id, course_code, course_name, grade_level, strand, faculty_id",
+            )
+            .in("course_id", courseIds)
+            .order("course_code", { ascending: true });
+          if (crsErr) throw crsErr;
+
+          const courseMap = new Map(
+            (courseRows || []).map((c) => [c.course_id, c]),
+          );
+
+          enrolledCourses = enrollments
+            .map((enr) => {
+              const course = courseMap.get(enr.course_id);
+              if (!course) return null;
+              return {
+                ...course,
+                enrollment_id: enr.enrollment_id,
+                enrolled_at: enr.enrolled_at,
+              };
+            })
+            .filter(Boolean);
+        } catch (err) {
+          console.error("Failed to load student enrolled classes:", err);
+          enrolledError =
+            err?.message ||
+            "Could not load your enrolled classes from Supabase.";
+        } finally {
+          loadingEnrolled = false;
+          if (currentView === "classes") {
+            $("#main").innerHTML = renderStudentView("classes");
+            renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
+          }
+        }
+      }
+
+      function getResolvedStudentName() {
+        const full = [studentProfile?.first_name, studentProfile?.last_name]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        return (
+          full ||
+          currentUser?.name ||
+          studentProfile?.email ||
+          currentUser?.email ||
+          "SHS Student"
+        );
+      }
+
+      function setCheckinMode(nextMode) {
+        checkinMode = nextMode;
+        checkinFeedback = null;
+        switchStudentView("checkin");
+      }
+
+      function renderLiveSessionQrBanner() {
+        const activeSession = readSharedSession();
+        if (!activeSession) {
+          return `
+            <div class="panel pad" style="margin-bottom:20px">
+              <div class="note info" style="margin:0">
+                <b>No Active Class Session Right Now</b>
+                <span>When a session is active, the session QR code appears here on your screen.</span>
+              </div>
+            </div>
+          `;
+        }
+
+        if (!isStudentEnrolledInSession(activeSession)) {
+          return `
+            <div class="panel pad" style="margin-bottom:20px">
+              <div class="note info" style="margin:0">
+                <b>Active Session in Another Class (${esc(activeSession.course)})</b>
+                <span>You are not enrolled in this class, so its session QR is not shown here.</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <section class="panel live-qr-card">
+            <div class="qr-box" id="studentSessionQrBox"></div>
+            <div>
+              <span class="tag ok" style="margin-bottom:8px">Active Session QR</span>
+              <h3>${esc(activeSession.course)}</h3>
+              <p style="margin:6px 0 0;color:var(--muted);font-size:14px">
+                Scan this session QR code on your phone, or open <b>Scan QR</b> and switch to <b>Physical ID QR</b> on PC to scan your ID back QR with camera.
+              </p>
+            </div>
+            <div>
+              <button type="button" class="btn flash" onclick="location.hash='#checkin';switchStudentView('checkin')">
+                <i class="ph ph-qr-code"></i>Open Scan QR
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderEnrolledClassesList() {
+        if (loadingEnrolled) {
+          return `
+            <div class="panel pad">
+              <p style="margin:0;color:var(--muted)">Loading your enrolled classes from Supabase...</p>
+            </div>
+          `;
+        }
+
+        if (enrolledError) {
+          return `
+            <div class="panel pad">
+              <div class="note bad" style="margin:0">
+                <b>Could not load enrolled classes</b>
+                <span>${esc(enrolledError)}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        if (!enrolledCourses.length) {
+          return `
+            <div class="panel center">
+              <i class="ph ph-books"></i>
+              <h3>No enrolled classes yet</h3>
+              <p>Once your professor enrolls your student account in a class, it will appear here automatically.</p>
+              <button type="button" class="btn ghost" onclick="loadStudentEnrolledClasses()">
+                <i class="ph ph-arrow-clockwise"></i>Refresh Classes
+              </button>
+            </div>
+          `;
+        }
+
+        return enrolledCourses
+          .map((course, idx) => {
+            const slotClass = idx === 0 ? "panel slot next" : "panel slot";
+            const enrolledDate = course.enrolled_at
+              ? new Date(course.enrolled_at).toLocaleDateString([], {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
+              : "";
+            const meta = [
+              course.grade_level,
+              course.strand,
+              enrolledDate ? `Enrolled ${enrolledDate}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            return `
+              <div class="${slotClass}">
+                <div class="t">
+                  ${esc(course.course_code || "CLASS")}
+                  <small>${esc(course.grade_level || "SHS")}</small>
+                </div>
+                <div>
+                  <h3>${esc(course.course_name || "Untitled Class")}</h3>
+                  <p>${esc(meta)}</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <span class="tag ok">Enrolled</span>
+                  <button type="button" class="btn ghost" onclick="location.hash='#checkin';switchStudentView('checkin')">
+                    <i class="ph ph-qr-code"></i>Scan QR
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+
+      function normalizeAttendanceStatus(rawStatus) {
+        const s = String(rawStatus || "present").trim().toLowerCase();
+        if (s === "absent" || s === "a") return "absent";
+        if (s === "late" || s === "tardy" || s === "l") return "late";
+        return "present";
+      }
+
+      function statusTagHtml(rawStatus) {
+        const norm = normalizeAttendanceStatus(rawStatus);
+        if (norm === "absent") {
+          return `<span class="tag bad">Absent</span>`;
+        }
+        if (norm === "late") {
+          return `<span class="tag warn">Late</span>`;
+        }
+        return `<span class="tag ok">Present</span>`;
+      }
+
+      async function loadStudentAttendanceRecords() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+
+        loadingRecords = true;
+        recordsError = "";
+        if (currentView === "records") {
+          $("#main").innerHTML = renderStudentView("records");
+        }
+
+        try {
+          const authEmail =
+            currentUser?.email ||
+            (await sb.auth.getUser())?.data?.user?.email ||
+            null;
+
+          let userRow = studentProfile;
+          if (!userRow && authEmail) {
+            const { data: uData, error: uErr } = await sb
+              .from("users")
+              .select("user_id, email, first_name, last_name, role")
+              .ilike("email", authEmail)
+              .maybeSingle();
+            if (uErr) throw uErr;
+            userRow = uData;
+            studentProfile = uData;
+          }
+
+          const studentUuid = userRow?.user_id || currentUser?.id || null;
+          if (!studentUuid) {
+            dbAttendanceRecords = [];
+            return;
+          }
+
+          const { data: logs, error: logErr } = await sb
+            .from("attendance_logs")
+            .select("*")
+            .eq("student_id", studentUuid);
+
+          if (logErr) {
+            const msg = String(logErr.message || "");
+            if (msg.toLowerCase().includes("permission denied")) {
+              dbAttendanceRecords = [];
+              recordsError = "";
+              return;
+            }
+            throw logErr;
+          }
+
+          const safeLogs = Array.isArray(logs) ? logs : [];
+          const sessionIds = [
+            ...new Set(safeLogs.map((l) => l.session_id).filter(Boolean)),
+          ];
+
+          let sessionMap = new Map();
+          let courseMap = new Map();
+
+          if (sessionIds.length > 0) {
+            const { data: sessions, error: sesErr } = await sb
+              .from("class_sessions")
+              .select("*")
+              .in("session_id", sessionIds);
+            if (!sesErr && Array.isArray(sessions)) {
+              sessionMap = new Map(sessions.map((s) => [s.session_id, s]));
+            }
+
+            const courseIds = [
+              ...new Set(
+                (sessions || []).map((s) => s.course_id).filter(Boolean),
+              ),
+            ];
+
+            if (courseIds.length > 0) {
+              const { data: courses, error: crsErr } = await sb
+                .from("courses")
+                .select("course_id, course_code, course_name")
+                .in("course_id", courseIds);
+              if (!crsErr && Array.isArray(courses)) {
+                courseMap = new Map(courses.map((c) => [c.course_id, c]));
+              }
+            }
+          }
+
+          dbAttendanceRecords = safeLogs.map((l, idx) => {
+            const ses = sessionMap.get(l.session_id) || {};
+            const crs = courseMap.get(ses.course_id) || {};
+            const courseLabel =
+              crs.course_code && crs.course_name
+                ? `${crs.course_code} - ${crs.course_name}`
+                : crs.course_code || crs.course_name || "Class Session";
+            const ts =
+              l.scanned_at ||
+              l.checked_in_at ||
+              l.recorded_at ||
+              l.timestamp ||
+              l.created_at ||
+              ses.started_at ||
+              ses.created_at ||
+              Date.now();
+            const rowId =
+              l.attendance_id ||
+              l.log_id ||
+              l.attendance_log_id ||
+              l.id ||
+              `${l.session_id || "row"}-${idx}`;
+            return {
+              id: rowId,
+              course: courseLabel,
+              status: normalizeAttendanceStatus(l.status),
+              method: l.mode || l.method || l.checkin_method || "QR",
+              locationStatus:
+                l.location_status ||
+                (Number.isFinite(Number(l.latitude)) && Number.isFinite(Number(l.longitude))
+                  ? `${Number(l.latitude).toFixed(4)}, ${Number(l.longitude).toFixed(4)}`
+                  : "Recorded"),
+              at: new Date(ts).getTime() || Date.now(),
+              source: "database",
+            };
+          });
+        } catch (err) {
+          console.error("Failed to load student attendance records:", err);
+          recordsError =
+            err?.message || "Could not load attendance records from database.";
+        } finally {
+          loadingRecords = false;
+          if (currentView === "records") {
+            $("#main").innerHTML = renderStudentView("records");
+          }
+        }
+      }
+
+      function getCombinedAttendanceRecords() {
+        const localHistory = readCheckinHistory().map((item, idx) => ({
+          id: `local-${item.at || idx}-${idx}`,
+          course: item.course || "Class",
+          status: normalizeAttendanceStatus(item.status || "present"),
+          method: item.method || "QR Scan",
+          locationStatus: item.locationStatus || "Recorded",
+          at: Number(item.at) || Date.now(),
+          source: "local",
+        }));
+
+        const merged = [...dbAttendanceRecords];
+        for (const loc of localHistory) {
+          const duplicate = merged.some(
+            (dbItem) =>
+              dbItem.course === loc.course &&
+              Math.abs(dbItem.at - loc.at) < 10000,
+          );
+          if (!duplicate) {
+            merged.push(loc);
+          }
+        }
+
+        return merged.sort((a, b) => b.at - a.at);
+      }
+
+      function applyAttendanceRecordFilters() {
+        const courseFilter = $("#recordsCourseFilter")?.value || "ALL";
+        const statusFilter = $("#recordsStatusFilter")?.value || "ALL";
+        const listEl = $("#studentAttendanceList");
+        if (!listEl) return;
+
+        const all = getCombinedAttendanceRecords();
+        const filtered = all.filter((rec) => {
+          const matchCourse =
+            courseFilter === "ALL" || rec.course === courseFilter;
+          const matchStatus =
+            statusFilter === "ALL" || rec.status === statusFilter;
+          return matchCourse && matchStatus;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="note info" style="margin:0"><b>No matching attendance records</b><span>No records match the selected filter yet.</span></div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((rec) => {
+            const dt = new Date(rec.at);
+            const dateStr = dt.toLocaleDateString([], {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+            const timeStr = dt.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            return `
+              <div class="log-item">
+                <div>
+                  <b>${esc(rec.course)}</b>
+                  <small>${esc(dateStr)} · ${esc(timeStr)} · ${esc(rec.method)} · ${esc(rec.locationStatus)}</small>
+                </div>
+                ${statusTagHtml(rec.status)}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderStudentView(v) {
+        if (!(v === "checkin" && checkinMode === "id_qr")) {
+          stopPhysicalIdCamera();
+        }
+
+        if (v === "records") {
+          const combined = getCombinedAttendanceRecords();
+          const presentCount = combined.filter((r) => r.status === "present").length;
+          const lateCount = combined.filter((r) => r.status === "late").length;
+          const absentCount = combined.filter((r) => r.status === "absent").length;
+
+          const courseOptions = [
+            ...new Set([
+              ...enrolledCourses.map((c) => `${c.course_code} - ${c.course_name}`),
+              ...combined.map((r) => r.course),
+            ]),
+          ].filter(Boolean);
+
+          const statusBanner = loadingRecords
+            ? `<div class="note info"><b>Syncing Attendance Records</b><span>Loading records from database...</span></div>`
+            : recordsError
+              ? `<div class="note bad"><b>Database Sync Notice</b><span>${esc(recordsError)}</span></div>`
+              : "";
+
+          setTimeout(() => {
+            applyAttendanceRecordFilters();
+          }, 0);
+
+          return (
+            pageHeader(
+              "Attendance Records",
+              "Track your Present, Late, and Absent counts across your classes.",
+              `<button type="button" class="btn ghost" onclick="loadStudentAttendanceRecords()"><i class="ph ph-arrow-clockwise"></i>Refresh Records</button>`,
+            ) +
+            `
+              ${statusBanner}
+              <div class="summary-grid">
+                <div class="stat-card">
+                  <small>Present</small>
+                  <b style="color:var(--ok)">${presentCount}</b>
+                </div>
+                <div class="stat-card">
+                  <small>Late</small>
+                  <b style="color:var(--warn)">${lateCount}</b>
+                </div>
+                <div class="stat-card">
+                  <small>Absent</small>
+                  <b style="color:var(--bad)">${absentCount}</b>
+                </div>
+                <div class="stat-card">
+                  <small>Total Recorded</small>
+                  <b>${combined.length}</b>
+                </div>
+              </div>
+
+              <section class="panel pad">
+                <h2 class="sec">Attendance History</h2>
+                <div class="filter-bar">
+                  <select id="recordsCourseFilter" aria-label="Filter by class" onchange="applyAttendanceRecordFilters()">
+                    <option value="ALL">All Classes</option>
+                    ${courseOptions.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+                  </select>
+                  <select id="recordsStatusFilter" aria-label="Filter by status" onchange="applyAttendanceRecordFilters()">
+                    <option value="ALL">All Statuses</option>
+                    <option value="present">Present</option>
+                    <option value="late">Late</option>
+                    <option value="absent">Absent</option>
+                  </select>
+                </div>
+                <div class="log-list" id="studentAttendanceList"></div>
+              </section>
+            `
+          );
+        }
+
+        if (v === "checkin") {
+          const activeSession = readSharedSession();
+          const history = readCheckinHistory();
+
+          const courseChoices = enrolledCourses.length
+            ? enrolledCourses.map(
+                (c) => `${c.course_code} - ${c.course_name}`,
+              )
+            : activeSession?.course
+              ? [activeSession.course]
+              : [];
+
+          const fbHtml = checkinFeedback
+            ? `<div class="note ${esc(checkinFeedback.type)}"><b>${esc(checkinFeedback.title)}</b><span>${esc(checkinFeedback.msg)}</span></div>`
+            : "";
+
+          const sessionBanner = activeSession
+            ? `<div class="note info"><b>Active Session: ${esc(activeSession.course)}</b><span>Use <b>Scan QR (Phone)</b> to view/scan session QR on phone, or <b>Physical ID QR</b> on PC to open the camera and auto-record once a QR code is detected on your ID back (any QR accepted for now).</span></div>`
+            : `<div class="note bad"><b>No Active Session</b><span>Wait for your professor to start the class session first.</span></div>`;
+
+          const stageHtml =
+            checkinMode === "id_qr"
+              ? `
+                <div class="cam-stage">
+                  <video id="idCamVideo" playsinline muted></video>
+                  <small id="idCamStatus" style="color:var(--muted)">Opening PC camera for Physical ID QR scan...</small>
+                </div>
+              `
+              : `
+                <div class="qr-stage">
+                  <div class="qr-box" id="scanTabQrBox"></div>
+                  <small style="color:var(--muted)">Scan this active session QR code with your phone to record attendance.</small>
+                </div>
+              `;
+
+          setTimeout(() => {
+            detectLocationStatus();
+            if (checkinMode === "id_qr") {
+              void startPhysicalIdQrCamera();
+            } else {
+              renderScanTabQr();
+            }
+          }, 0);
+
+          return (
+            pageHeader(
+              "Scan QR",
+              "Scan session QR with your phone, or use Physical ID QR on PC to scan your ID back with camera.",
+              `<span class="chip"><i class="ph ph-map-pin"></i><span id="locStatusBadge">${esc(locationStatusLabel)}</span></span>`,
+            ) +
+            `
+              <div class="checkin-grid">
+                <section class="panel pad">
+                  <h2 class="sec">QR Attendance</h2>
+                  ${fbHtml}
+                  ${sessionBanner}
+
+                  <div class="mode-tabs" role="tablist" aria-label="QR attendance mode">
+                    <button type="button" class="mode-btn ${checkinMode === "phone" ? "on" : ""}" onclick="setCheckinMode('phone')">
+                      <i class="ph ph-qr-code"></i>Scan QR (Phone)
+                    </button>
+                    <button type="button" class="mode-btn ${checkinMode === "id_qr" ? "on" : ""}" onclick="setCheckinMode('id_qr')">
+                      <i class="ph ph-identification-card"></i>Physical ID QR
+                    </button>
+                  </div>
+
+                  <div class="field">
+                    <label for="checkinCourseSelect">Class</label>
+                    <select id="checkinCourseSelect">
+                      ${
+                        courseChoices.length
+                          ? courseChoices
+                              .map(
+                                (label) =>
+                                  `<option value="${esc(label)}" ${activeSession?.course === label ? "selected" : ""}>${esc(label)}</option>`,
+                              )
+                              .join("")
+                          : `<option value="">No enrolled classes available</option>`
+                      }
+                    </select>
+                  </div>
+
+                  ${stageHtml}
+                </section>
+
+                <aside class="panel pad">
+                  <h2 class="sec">Recorded Attendance (${history.length})</h2>
+                  <div class="log-list">
+                    ${
+                      history.length
+                        ? history
+                            .map((item) => {
+                              const tStr = new Date(item.at).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  second: "2-digit",
+                                },
+                              );
+                              return `
+                                <div class="log-item">
+                                  <div>
+                                    <b>${esc(item.course || "Class")}</b>
+                                    <small>${esc(item.method || "Attendance")} · ${tStr}</small>
+                                  </div>
+                                  <span class="tag ok">${esc(item.locationStatus || "Recorded")}</span>
+                                </div>
+                              `;
+                            })
+                            .join("")
+                        : `<div class="note info" style="margin:0"><b>No attendance recorded yet</b><span>Attendance records appear here automatically after QR detection.</span></div>`
+                    }
+                  </div>
+                </aside>
+              </div>
+            `
+          );
+        }
+
+        const studentNo = shsStudentInfo?.student_id_number || "Not assigned";
+        const strandLabel =
+          [shsStudentInfo?.grade_level, shsStudentInfo?.strand]
+            .filter(Boolean)
+            .join(" · ") || "SHS";
+
+        return (
+          pageHeader(
+            "My Classes",
+            "Active session QR, enrolled classes, and QR attendance.",
+            `<button type="button" class="btn ghost" onclick="loadStudentEnrolledClasses()"><i class="ph ph-arrow-clockwise"></i>Refresh</button>`,
+          ) +
+          `
+            <div class="profile-grid">
+              <div class="stat-card">
+                <small>Student Email</small>
+                <b>${esc(studentProfile?.email || currentUser?.email || "Student")}</b>
+              </div>
+              <div class="stat-card">
+                <small>Student ID &amp; Track</small>
+                <b>${esc(studentNo)} · ${esc(strandLabel)}</b>
+              </div>
+              <div class="stat-card">
+                <small>Enrolled Classes</small>
+                <b>${enrolledCourses.length} ${enrolledCourses.length === 1 ? "Class" : "Classes"}</b>
+              </div>
+            </div>
+            ${renderLiveSessionQrBanner()}
+            <div class="sec-row"><h2 class="sec">Your Enrolled Classes</h2></div>
+            ${renderEnrolledClassesList()}
+          `
+        );
+      }
+
+      function switchStudentView(nextView) {
+        currentView = nextView;
+        document
+          .querySelectorAll("#nav a")
+          .forEach((a) => a.classList.toggle("on", a.dataset.v === nextView));
+        $("#main").innerHTML = renderStudentView(nextView);
+        $("#main").scrollTop = 0;
+        if (nextView === "classes") {
+          renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
+        } else if (nextView === "records") {
+          void loadStudentAttendanceRecords();
+        } else if (nextView === "checkin") {
+          if (checkinMode === "id_qr") {
+            void startPhysicalIdQrCamera();
+          } else {
+            renderScanTabQr();
+          }
+        }
+      }
+
+      function bootStudent(u) {
+        currentUser = u;
+        const displayName = u.name || u.email || "Student";
+        $("#uname").textContent = displayName;
+        $("#urole").textContent = "SHS Student";
+        $("#uav").textContent = displayName.charAt(0).toUpperCase();
+
+        document.querySelectorAll("#nav a").forEach((a) => {
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const targetView = a.dataset.v || "classes";
+            location.hash = `#${targetView}`;
+            switchStudentView(targetView);
+          });
+        });
+
+        const initialHash = location.hash.slice(1);
+        const startView = initialHash === "checkin" ? "checkin" : initialHash === "records" ? "records" : "classes";
+        switchStudentView(startView);
+
+        if (window.FlashBackend) {
+          void loadStudentEnrolledClasses();
+          void loadStudentAttendanceRecords();
+        } else {
+          window.addEventListener(
+            "flash-backend-ready",
+            () => {
+              void loadStudentEnrolledClasses();
+            },
+            { once: true },
+          );
+        }
+      }
+
+      window.addEventListener("hashchange", () => {
+        const nextHash = location.hash.slice(1);
+        if (nextHash === "classes" || nextHash === "checkin" || nextHash === "records") {
+          switchStudentView(nextHash);
+        }
+      });
+
+      const authAccount =
+        window.FlashAuth?.requireRole?.("student") ||
+        window.FlashAuth?.getSession?.() || {
+          name: "SHS Student",
+          email: "",
+          id: null,
+        };
+
+      if (authAccount) {
+        bootStudent(authAccount);
+      }
+
+      (function setupLogoutMenu() {
+        const me = $("#meMenuTrigger");
+        const menu = $("#logoutMenu");
+        if (!me || !menu) return;
+        function toggleMenu(force) {
+          const isOpen =
+            typeof force === "boolean" ? force : !menu.classList.contains("on");
+          menu.classList.toggle("on", isOpen);
+          me.setAttribute("aria-expanded", String(isOpen));
+        }
+        me.addEventListener("click", (e) => {
+          if (e.target.closest(".logout-menu")) return;
+          toggleMenu();
+        });
+        me.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target.closest(".logout-menu")) return;
+            e.preventDefault();
+            toggleMenu();
+          }
+          if (e.key === "Escape") toggleMenu(false);
+        });
+        document.addEventListener("click", (e) => {
+          if (!me.contains(e.target)) toggleMenu(false);
+        });
+      })();
+    </script>
+    <script type="module">
+      import { supabase } from "./resources/js/supabase.js";
+      import {
+        getUserSessionProfile,
+        submitStudentCheckin,
+      } from "./resources/js/attendance-service.js";
+
+      window.FlashBackend = {
+        supabase,
+        getUserSessionProfile,
+        submitStudentCheckin,
+      };
+      window.dispatchEvent(new Event("flash-backend-ready"));
+    </script>
+  </body>
+</html>
