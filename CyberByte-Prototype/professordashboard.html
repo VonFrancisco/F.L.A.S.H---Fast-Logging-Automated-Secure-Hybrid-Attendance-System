@@ -228,6 +228,7 @@
         display: flex;
         gap: 10px;
         align-items: center;
+        flex-wrap: wrap;
       }
       .chip {
         display: inline-flex;
@@ -252,6 +253,17 @@
       .sec {
         font-size: 18px;
         margin: 0 0 14px;
+      }
+      .sec-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .sec-row .sec {
+        margin: 0;
       }
       .btn {
         display: inline-flex;
@@ -354,6 +366,13 @@
       }
       .slot.later {
         opacity: 0.65;
+      }
+      .slot-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
       }
       .slot .t {
         font:
@@ -600,158 +619,6 @@
         font-size: 38px;
         color: #a9b1d6;
       }
-      .ledger {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        margin-bottom: 22px;
-      }
-      .ledger > div {
-        padding: 26px;
-        border-left: 1px solid var(--line);
-      }
-      .ledger > div:first-child {
-        border: 0;
-      }
-      .ledger small {
-        color: var(--muted);
-        font-weight: 600;
-        font-size: 13px;
-      }
-      .ledger b {
-        display: block;
-        font:
-          700 44px/1.1 "Bricolage Grotesque",
-          sans-serif;
-        margin: 8px 0 6px;
-      }
-      .ledger span {
-        font-size: 13px;
-        color: var(--muted);
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .up {
-        color: var(--ok) !important;
-      }
-      .dn {
-        color: var(--bad) !important;
-      }
-      .chart {
-        display: grid;
-        grid-template-columns: 40px 1fr;
-        gap: 8px;
-      }
-      .ylab {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 260px;
-        font-size: 12px;
-        color: var(--muted);
-        text-align: right;
-      }
-      .bars {
-        height: 260px;
-        display: flex;
-        align-items: flex-end;
-        gap: 16px;
-        padding: 0 10px;
-        background: linear-gradient(var(--line) 1px, transparent 1px) 0 0/100%
-          25%;
-        border-bottom: 1px solid var(--line);
-      }
-      .col {
-        flex: 1;
-        height: 100%;
-        display: flex;
-        align-items: flex-end;
-        position: relative;
-      }
-      .col i {
-        width: 100%;
-        max-width: 56px;
-        margin: 0 auto;
-        height: 0;
-        background: #b9c2ff;
-        border-radius: 10px 10px 0 0;
-        transition:
-          height 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-          background 0.15s;
-        position: relative;
-      }
-      .col.hi i,
-      .col:hover i {
-        background: var(--ultra);
-      }
-      .col em {
-        position: absolute;
-        top: -30px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: var(--ink);
-        color: #fff;
-        font: 600 12px "Instrument Sans";
-        font-style: normal;
-        padding: 3px 8px;
-        border-radius: 7px;
-        opacity: 0;
-        transition: opacity 0.15s;
-        pointer-events: none;
-      }
-      .col:hover em,
-      .col.hi em {
-        opacity: 1;
-      }
-      .xlab {
-        display: flex;
-        gap: 16px;
-        padding: 8px 10px 0 50px;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .xlab span {
-        flex: 1;
-        text-align: center;
-      }
-      .item {
-        display: flex;
-        gap: 16px;
-        align-items: flex-start;
-        padding: 22px;
-        margin-bottom: 14px;
-      }
-      .ico {
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
-        display: grid;
-        place-items: center;
-        font-size: 22px;
-        flex-shrink: 0;
-      }
-      .ico.bad {
-        background: #fde4e7;
-        color: var(--bad);
-      }
-      .ico.ok {
-        background: #ddf6ec;
-        color: var(--ok);
-      }
-      .ico.info {
-        background: #e4e8ff;
-        color: var(--ultra);
-      }
-      .item h4 {
-        font-size: 17px;
-        margin-bottom: 4px;
-      }
-      .item p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 14.5px;
-        max-width: 70ch;
-      }
       .center {
         max-width: 460px;
         margin: 40px auto;
@@ -889,171 +756,6 @@
       tr:last-child td {
         border: 0;
       }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-        margin-bottom: 22px;
-      }
-      .stats .panel {
-        padding: 22px 24px;
-      }
-      .stats small {
-        color: var(--muted);
-        font-weight: 600;
-        font-size: 13px;
-      }
-      .stats b {
-        display: block;
-        font:
-          700 40px/1.1 "Bricolage Grotesque",
-          sans-serif;
-        margin-top: 6px;
-      }
-      .notice {
-        display: flex;
-        gap: 14px;
-        padding: 18px 22px;
-        border-radius: 16px;
-        background: #fff0cc;
-        color: #6b4400;
-        margin-bottom: 22px;
-        border-left: 6px solid #f2a900;
-      }
-      .notice i {
-        font-size: 24px;
-      }
-      .notice p {
-        margin: 3px 0 0;
-        font-size: 14.5px;
-      }
-      .scan {
-        max-width: 540px;
-        margin: 0 auto;
-      }
-      .seg {
-        display: inline-flex;
-        background: #edf0f9;
-        border-radius: 12px;
-        padding: 4px;
-      }
-      .seg button {
-        border: 0;
-        background: none;
-        padding: 8px 14px;
-        border-radius: 9px;
-        font-weight: 600;
-        font-size: 14px;
-        color: var(--muted);
-      }
-      .seg button.on {
-        background: #fff;
-        color: var(--ink);
-        box-shadow: 0 1px 3px rgba(15, 21, 51, 0.12);
-      }
-      .viewfinder {
-        width: 270px;
-        height: 270px;
-        margin: 26px auto 20px;
-        border-radius: 24px;
-        background: var(--deep);
-        display: grid;
-        place-items: center;
-        color: #b9c2f5;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-        font-size: 14px;
-      }
-      .viewfinder i {
-        font-size: 40px;
-        display: block;
-        margin-bottom: 6px;
-      }
-      .viewfinder::before {
-        content: "";
-        position: absolute;
-        inset: 26px;
-        border-radius: 14px;
-        border: 3px solid var(--flash);
-        -webkit-mask:
-          linear-gradient(#000, #000) top/100% 22px no-repeat,
-          linear-gradient(#000, #000) bottom/100% 22px no-repeat;
-        mask:
-          linear-gradient(#000, #000) top/100% 22px no-repeat,
-          linear-gradient(#000, #000) bottom/100% 22px no-repeat;
-      }
-      .viewfinder.on::after {
-        content: "";
-        position: absolute;
-        left: 26px;
-        right: 26px;
-        height: 3px;
-        background: var(--flash);
-        animation: sweep 1.4s ease-in-out infinite alternate;
-      }
-      @keyframes sweep {
-        from {
-          top: 30px;
-        }
-        to {
-          top: 238px;
-        }
-      }
-      .status {
-        min-height: 64px;
-        text-align: center;
-      }
-      .status b {
-        font-size: 18px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-      }
-      .status p {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-      }
-      .list > div {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 18px 24px;
-        border-bottom: 1px solid var(--line);
-      }
-      .list > div:last-child {
-        border: 0;
-      }
-      .list small {
-        color: var(--muted);
-        display: block;
-      }
-      .map {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 18px 20px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        margin-bottom: 12px;
-        background: #f6f8fd;
-      }
-      .map small {
-        color: var(--muted);
-        display: block;
-      }
-      .link {
-        border: 0;
-        background: none;
-        color: var(--ultra);
-        font-weight: 600;
-      }
-      .link:hover {
-        text-decoration: underline;
-      }
       .scrim {
         position: fixed;
         inset: 0;
@@ -1069,7 +771,7 @@
       .modal {
         background: #fff;
         border-radius: 26px;
-        max-width: 470px;
+        max-width: 500px;
         width: 100%;
         padding: 32px;
         animation: pop 0.2s;
@@ -1090,6 +792,52 @@
         margin: 4px 0 22px;
         font-size: 14px;
       }
+      .modal .f {
+        margin-bottom: 14px;
+      }
+      .modal label {
+        display: block;
+        font-weight: 600;
+        font-size: 13.5px;
+        margin: 0 0 6px;
+      }
+      .modal input,
+      .modal select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+      .modal input:focus,
+      .modal select:focus {
+        outline: none;
+        border-color: var(--ultra);
+        box-shadow: 0 0 0 3px #dde2ff;
+      }
+      .roster-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 200px;
+        overflow-y: auto;
+        margin-bottom: 16px;
+      }
+      .roster-pill {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f6f8fd;
+      }
+      .roster-pill small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
       .kv {
         display: flex;
         justify-content: space-between;
@@ -1107,8 +855,8 @@
       .note {
         border-radius: 14px;
         padding: 14px 18px;
-        margin-bottom: 10px;
-        font-size: 14px;
+        margin-bottom: 12px;
+        font-size: 13.5px;
       }
       .note.bad {
         background: #fde4e7;
@@ -1122,80 +870,6 @@
         display: block;
         margin-bottom: 2px;
       }
-      .login {
-        position: fixed;
-        inset: 0;
-        z-index: 40;
-        display: grid;
-        grid-template-columns: 1.1fr 1fr;
-        background: #fff;
-      }
-      .l-art {
-        background: var(--ultra);
-        color: #fff;
-        padding: 48px 56px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-        overflow: hidden;
-      }
-      .l-art h1 {
-        font-size: clamp(40px, 5vw, 68px);
-        line-height: 1;
-        max-width: 9ch;
-        position: relative;
-      }
-      .l-art p {
-        color: #c9d0ff;
-        max-width: 38ch;
-        margin: 18px 0 0;
-        font-size: 17px;
-        position: relative;
-      }
-      .l-art .ghostbolt {
-        position: absolute;
-        right: -60px;
-        bottom: -80px;
-        font-size: 420px;
-        opacity: 0.07;
-      }
-      .l-form {
-        display: grid;
-        place-items: center;
-        padding: 32px;
-      }
-      .l-form form {
-        width: 100%;
-        max-width: 380px;
-      }
-      .l-form h2 {
-        font-size: 30px;
-        margin-bottom: 24px;
-      }
-      .l-form label {
-        display: block;
-        font-weight: 600;
-        font-size: 14px;
-        margin: 0 0 6px;
-      }
-      .l-form .f {
-        margin-bottom: 18px;
-      }
-      .l-form input,
-      .l-form select {
-        width: 100%;
-        padding: 12px 14px;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-      }
-      .l-form input:focus,
-      .l-form select:focus {
-        outline: none;
-        border-color: var(--ultra);
-        box-shadow: 0 0 0 3px #dde2ff;
-      }
       .pick {
         padding: 10px 14px;
         border: 1.5px solid var(--line);
@@ -1207,17 +881,14 @@
         .session {
           grid-template-columns: 1fr;
         }
-        .ledger {
-          grid-template-columns: 1fr 1fr;
-        }
-        .ledger > div:nth-child(3) {
-          border-left: 0;
-        }
         .main {
           padding: 26px 22px 48px;
         }
         .slot {
           grid-template-columns: 1fr;
+        }
+        .slot-actions {
+          justify-content: flex-start;
         }
       }
       @media (max-width: 820px) {
@@ -1244,15 +915,6 @@
         }
         .out {
           display: none;
-        }
-        .login {
-          grid-template-columns: 1fr;
-        }
-        .l-art {
-          display: none;
-        }
-        .stats {
-          grid-template-columns: 1fr;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1328,7 +990,7 @@
       const $ = (s) => document.querySelector(s),
         VIEWS = {};
       const esc = (s) =>
-        String(s).replace(
+        String(s ?? "").replace(
           /[&<>"']/g,
           (c) =>
             ({
@@ -1340,36 +1002,12 @@
             })[c],
         );
       const ROLES = {
-        student: {
-          title: "SHS Student",
-          nav: [
-            ["home", "Dashboard", "ph-squares-four"],
-            ["scan", "Scan QR / ID", "ph-qr-code"],
-            ["schedule", "My Schedule", "ph-calendar-blank"],
-            ["history", "Attendance History", "ph-clock-counter-clockwise"],
-          ],
-        },
         faculty: {
           title: "SHS Faculty",
           nav: [
             ["home", "My Classes", "ph-chalkboard-teacher"],
-            ["session", "Sample Session", "ph-broadcast"],
+            ["session", "Live Session", "ph-broadcast"],
             ["reports", "Class Reports", "ph-file-text"],
-          ],
-        },
-        director: {
-          title: "SHS Director",
-          nav: [
-            ["home", "Executive Portal", "ph-chart-pie-slice"],
-            ["reports", "Export Reports", "ph-export"],
-          ],
-        },
-        admin: {
-          title: "System Admin",
-          nav: [
-            ["home", "System Status", "ph-activity"],
-            ["rbac", "Access Control", "ph-shield-check"],
-            ["maintenance", "Maintenance", "ph-database"],
           ],
         },
       };
@@ -1398,9 +1036,337 @@
       function head(t, sub, extra = "") {
         return `<header class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="right">${extra}<span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span><span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span></div></header>`;
       }
+
+      // Live Supabase state for classes & seeded students
+      let facultyProfile = null;
+      let dbCourses = [];
+      let enrollmentsByCourse = {};
+      let seededStudents = [];
+      let activeCourseId = null;
+      let loadingClasses = false;
+      let classesError = "";
+
+      function getSupabaseClient() {
+        return window.FlashBackend?.supabase || null;
+      }
+
+      function formatStudentDisplay(stu) {
+        const fullName =
+          [stu.first_name, stu.last_name].filter(Boolean).join(" ").trim() ||
+          stu.email ||
+          "Student";
+        const metaParts = [];
+        if (stu.student_id_number) metaParts.push(stu.student_id_number);
+        if (stu.grade_level) metaParts.push(stu.grade_level);
+        if (stu.strand) metaParts.push(stu.strand);
+        if (stu.email) metaParts.push(stu.email);
+        return {
+          name: fullName,
+          meta: metaParts.join(" · "),
+        };
+      }
+
+      async function loadFacultyClassesAndStudents() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+        loadingClasses = true;
+        classesError = "";
+        if (role === "faculty" && view === "home") {
+          $("#main").innerHTML = VIEWS.faculty("home");
+        }
+        try {
+          const authEmail =
+            user?.email ||
+            (await sb.auth.getUser())?.data?.user?.email ||
+            null;
+
+          let prof = null;
+          if (authEmail) {
+            const { data: uRow, error: uErr } = await sb
+              .from("users")
+              .select("*")
+              .ilike("email", authEmail)
+              .maybeSingle();
+            if (uErr) console.warn("Faculty user lookup:", uErr.message);
+            prof = uRow;
+          }
+          facultyProfile = prof;
+
+          const facultyId = prof?.user_id || user?.id || null;
+
+          let coursesQuery = sb
+            .from("courses")
+            .select(
+              "course_id, course_code, course_name, grade_level, strand, faculty_id",
+            )
+            .order("course_code", { ascending: true });
+          if (facultyId) {
+            coursesQuery = coursesQuery.eq("faculty_id", facultyId);
+          }
+          const { data: coursesData, error: cErr } = await coursesQuery;
+          if (cErr) throw cErr;
+          dbCourses = Array.isArray(coursesData) ? coursesData : [];
+
+          const courseIds = dbCourses.map((c) => c.course_id).filter(Boolean);
+          enrollmentsByCourse = {};
+          if (courseIds.length > 0) {
+            const { data: enrollData, error: eErr } = await sb
+              .from("course_enrollments")
+              .select("enrollment_id, course_id, student_id, enrolled_at")
+              .in("course_id", courseIds);
+            if (eErr) throw eErr;
+            (enrollData || []).forEach((row) => {
+              if (!enrollmentsByCourse[row.course_id]) {
+                enrollmentsByCourse[row.course_id] = [];
+              }
+              enrollmentsByCourse[row.course_id].push(row);
+            });
+          }
+
+          const { data: allUsers, error: sUserErr } = await sb
+            .from("users")
+            .select("*");
+          if (sUserErr) console.warn("Users list error:", sUserErr.message);
+
+          const { data: shsStuData, error: shsErr } = await sb
+            .from("shs_students")
+            .select("*");
+          if (shsErr) console.warn("SHS students list error:", shsErr.message);
+
+          const shsMap = new Map(
+            (shsStuData || []).map((item) => [item.student_id, item]),
+          );
+          const shsIds = new Set(
+            (shsStuData || []).map((item) => item.student_id),
+          );
+
+          seededStudents = (allUsers || [])
+            .filter(
+              (u) =>
+                String(u.role || "").toLowerCase() === "student" ||
+                shsIds.has(u.user_id),
+            )
+            .map((u) => {
+              const shs = shsMap.get(u.user_id) || {};
+              return {
+                student_id: u.user_id,
+                email: u.email,
+                first_name: u.first_name,
+                last_name: u.last_name,
+                student_id_number: shs.student_id_number || "",
+                grade_level: shs.grade_level || "",
+                strand: shs.strand || "",
+              };
+            });
+
+          if (!activeCourseId && dbCourses.length > 0) {
+            activeCourseId = dbCourses[0].course_id;
+          }
+        } catch (err) {
+          console.error("Failed to load faculty classes/students:", err);
+          classesError =
+            err?.message || "Could not load classes from Supabase.";
+        } finally {
+          loadingClasses = false;
+          if (role === "faculty" && view === "home") {
+            $("#main").innerHTML = VIEWS.faculty("home");
+          }
+        }
+      }
+
+      function openCreateClassModal() {
+        const facultyId = facultyProfile?.user_id || user?.id || "";
+        modal(`
+          <h3>Create New Class</h3>
+          <p class="sub">Add a class to your SHS Faculty load in Supabase.</p>
+          <div id="createClassFeedback"></div>
+          <form id="createClassForm" onsubmit="submitCreateClass(event)">
+            <div class="f">
+              <label for="clsCode">Course / Class Code</label>
+              <input id="clsCode" name="course_code" type="text" placeholder="e.g. CS102-SHS" required />
+            </div>
+            <div class="f">
+              <label for="clsName">Course / Class Name</label>
+              <input id="clsName" name="course_name" type="text" placeholder="e.g. Computer Programming 2" required />
+            </div>
+            <div class="f">
+              <label for="clsGrade">Grade Level</label>
+              <select id="clsGrade" name="grade_level" required>
+                <option value="Grade 11">Grade 11</option>
+                <option value="Grade 12" selected>Grade 12</option>
+              </select>
+            </div>
+            <div class="f">
+              <label for="clsStrand">Strand</label>
+              <select id="clsStrand" name="strand" required>
+                <option value="STEM" selected>STEM</option>
+                <option value="ABM">ABM</option>
+                <option value="HUMSS">HUMSS</option>
+                <option value="TVL">TVL</option>
+              </select>
+            </div>
+            ${
+              facultyId
+                ? ""
+                : `<div class="note bad"><b>Missing Faculty ID</b><span>No matching faculty user_id found for your account.</span></div>`
+            }
+            <div style="display:flex;gap:10px;margin-top:18px">
+              <button type="button" class="btn ghost full" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn full" id="createClassBtn" ${facultyId ? "" : "disabled"}>Save Class</button>
+            </div>
+          </form>
+        `);
+      }
+
+      async function submitCreateClass(event) {
+        event.preventDefault();
+        const sb = getSupabaseClient();
+        const facultyId = facultyProfile?.user_id || user?.id || null;
+        const feedback = $("#createClassFeedback");
+        const btn = $("#createClassBtn");
+        if (!sb || !facultyId) {
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Backend unavailable</b><span>Supabase client or faculty ID is missing.</span></div>`;
+          }
+          return;
+        }
+        const course_code = $("#clsCode").value.trim();
+        const course_name = $("#clsName").value.trim();
+        const grade_level = $("#clsGrade").value;
+        const strand = $("#clsStrand").value;
+
+        if (!course_code || !course_name) return;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+        }
+        try {
+          const { data, error } = await sb
+            .from("courses")
+            .insert({
+              course_code,
+              course_name,
+              grade_level,
+              strand,
+              faculty_id: facultyId,
+            })
+            .select()
+            .single();
+          if (error) throw error;
+          if (data?.course_id) activeCourseId = data.course_id;
+          closeModal();
+          await loadFacultyClassesAndStudents();
+        } catch (err) {
+          console.error("Error creating class:", err);
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Could not create class</b><span>${esc(err?.message || "Database error")}</span></div>`;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Save Class";
+          }
+        }
+      }
+
+      function renderManageStudentsModalContent(courseId) {
+        const course = dbCourses.find((c) => c.course_id === courseId);
+        const enrolledRows = enrollmentsByCourse[courseId] || [];
+        const enrolledIds = new Set(enrolledRows.map((r) => r.student_id));
+        const studentMap = new Map(
+          seededStudents.map((s) => [s.student_id, s]),
+        );
+
+        const enrolledHtml = enrolledRows.length
+          ? enrolledRows
+              .map((enr) => {
+                const stu = studentMap.get(enr.student_id) || {
+                  email: enr.student_id,
+                };
+                const info = formatStudentDisplay(stu);
+                return `<div class="roster-pill"><div><b>${esc(info.name)}</b><small>${esc(info.meta)}</small></div><span class="tag ok">Enrolled</span></div>`;
+              })
+              .join("")
+          : `<div class="note info"><b>No students enrolled yet</b><span>Select a seeded student below to enroll them in this class.</span></div>`;
+
+        const availableStudents = seededStudents.filter(
+          (s) => !enrolledIds.has(s.student_id),
+        );
+
+        const optionsHtml = availableStudents.length
+          ? availableStudents
+              .map((s) => {
+                const info = formatStudentDisplay(s);
+                return `<option value="${esc(s.student_id)}">${esc(info.name)} (${esc(s.email)})</option>`;
+              })
+              .join("")
+          : `<option value="">All seeded students already enrolled</option>`;
+
+        return `
+          <h3>Manage Students</h3>
+          <p class="sub">${esc(course?.course_code || "")} · ${esc(course?.course_name || "Class")}</p>
+          <div id="enrollFeedback"></div>
+          <label>Enrolled Students (${enrolledRows.length})</label>
+          <div class="roster-pills">${enrolledHtml}</div>
+          <form id="enrollStudentForm" onsubmit="submitEnrollStudent(event, '${esc(courseId)}')">
+            <div class="f">
+              <label for="studentSelect">Add Seeded Student</label>
+              <select id="studentSelect" ${availableStudents.length ? "" : "disabled"}>
+                ${optionsHtml}
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px">
+              <button type="button" class="btn ghost full" onclick="closeModal()">Close</button>
+              <button type="submit" class="btn full" id="enrollBtn" ${availableStudents.length ? "" : "disabled"}>Add to Class</button>
+            </div>
+          </form>
+        `;
+      }
+
+      function openManageStudentsModal(courseId) {
+        activeCourseId = courseId;
+        modal(renderManageStudentsModalContent(courseId));
+      }
+
+      async function submitEnrollStudent(event, courseId) {
+        event.preventDefault();
+        const sb = getSupabaseClient();
+        const selectEl = $("#studentSelect");
+        const feedback = $("#enrollFeedback");
+        const btn = $("#enrollBtn");
+        const studentId = selectEl?.value || "";
+        if (!sb || !courseId || !studentId) return;
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Adding...";
+        }
+        try {
+          const { error } = await sb.from("course_enrollments").insert({
+            course_id: courseId,
+            student_id: studentId,
+          });
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          modal(renderManageStudentsModalContent(courseId));
+          const fbAfter = $("#enrollFeedback");
+          if (fbAfter) {
+            fbAfter.innerHTML = `<div class="note info"><b>Student enrolled</b><span>The student can now see this class on their dashboard.</span></div>`;
+          }
+        } catch (err) {
+          console.error("Error enrolling student:", err);
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Enrollment failed</b><span>${esc(err?.message || "Could not enroll student.")}</span></div>`;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Add to Class";
+          }
+        }
+      }
+
       function boot(u) {
         user = u;
-        role = u.role;
+        role = "faculty";
         $("#uname").textContent = u.name;
         $("#urole").textContent = ROLES[role].title;
         $("#uav").textContent = u.name
@@ -1421,6 +1387,17 @@
         );
         if (window.tick) tick();
         void refreshSession();
+        if (window.FlashBackend) {
+          void loadFacultyClassesAndStudents();
+        } else {
+          window.addEventListener(
+            "flash-backend-ready",
+            () => {
+              void loadFacultyClassesAndStudents();
+            },
+            { once: true },
+          );
+        }
       }
       function go(v) {
         view = v;
@@ -1430,6 +1407,9 @@
         $("#main").innerHTML = VIEWS[role](v);
         $("#main").scrollTop = 0;
         if (window.tick) tick();
+        if (role === "faculty" && v === "reports") {
+          void loadFacultyClassReports();
+        }
       }
       window.addEventListener("hashchange", () => {
         const nextView = location.hash.slice(1);
@@ -1447,8 +1427,7 @@
         CAP = 45,
         TOKEN_MS = 30 * 1000,
         STORAGE_KEY = "flash.demo.shared-session",
-        COURSE = "CS101 - Data Structures",
-        CAMPUS = { latitude: 14.531052, longitude: 121.021431 };
+        DEFAULT_COURSE = "CS101-SHS - Introduction to Computing";
       const REPORT_STUDENTS = FLASH_ATTENDANCE_DATA.students;
       const REPORT_ROWS = FLASH_ATTENDANCE_DATA.rows;
       const REPORT_MONTH_OPTIONS = [
@@ -1466,6 +1445,17 @@
         term2: ["2026-10", "2026-11", "2026-12", "2027-01", "2027-02"],
       };
       const REPORT_TERMS = FLASH_ATTENDANCE_DATA.terms;
+
+      let dbReportSessions = [];
+      let dbReportLogs = [];
+      let dbReportEnrollments = [];
+      let dbReportStudentsMap = {};
+      let dbReportCoursesMap = {};
+      let loadingReportData = false;
+      let reportLoadedFromDb = false;
+      let reportDbError = "";
+      let expandedReportKeys = new Set();
+
       function getReportMonthKey(dateValue) {
         const date = new Date(dateValue);
         return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -1501,8 +1491,12 @@
         lastRosterUpdate = null,
         endingSession = false;
       const S = {
-        get() { return mem; },
-        set(value) { mem = value; },
+        get() {
+          return mem;
+        },
+        set(value) {
+          mem = value;
+        },
       };
       function readSharedSession() {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1538,12 +1532,183 @@
               : row.present + row.late;
         return REPORT_STUDENTS.slice(start, start + row[status]);
       }
-      function renderReportRoster(row) {
+
+      async function loadFacultyClassReports() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+        loadingReportData = true;
+        reportDbError = "";
+        const tbody = $("#reportTableBody");
+        if (tbody && !reportLoadedFromDb) {
+          tbody.innerHTML = `<tr class="report-empty-row"><td colspan="4">Loading class attendance reports from database...</td></tr>`;
+        }
+        try {
+          if (!dbCourses.length) {
+            await loadFacultyClassesAndStudents();
+          }
+
+          const courseIds = dbCourses.map((c) => c.course_id).filter(Boolean);
+          dbReportCoursesMap = Object.fromEntries(
+            dbCourses.map((c) => [c.course_id, c]),
+          );
+
+          if (!courseIds.length) {
+            dbReportSessions = [];
+            dbReportLogs = [];
+            dbReportEnrollments = [];
+            dbReportStudentsMap = {};
+            reportLoadedFromDb = true;
+            return;
+          }
+
+          const { data: sessionsData, error: sesErr } = await sb
+            .from("class_sessions")
+            .select("*")
+            .in("course_id", courseIds)
+            .order("started_at", { ascending: false });
+          if (sesErr) throw sesErr;
+          dbReportSessions = Array.isArray(sessionsData) ? sessionsData : [];
+
+          const { data: enrollData, error: enrErr } = await sb
+            .from("course_enrollments")
+            .select("enrollment_id, course_id, student_id")
+            .in("course_id", courseIds);
+          if (enrErr) throw enrErr;
+          dbReportEnrollments = Array.isArray(enrollData) ? enrollData : [];
+
+          const sessionIds = dbReportSessions
+            .map((s) => s.session_id)
+            .filter(Boolean);
+          if (sessionIds.length > 0) {
+            const { data: logsData, error: logErr } = await sb
+              .from("attendance_logs")
+              .select("*")
+              .in("session_id", sessionIds);
+            if (logErr) throw logErr;
+            dbReportLogs = Array.isArray(logsData) ? logsData : [];
+          } else {
+            dbReportLogs = [];
+          }
+
+          const allStudentIds = [
+            ...new Set([
+              ...dbReportEnrollments.map((e) => e.student_id).filter(Boolean),
+              ...dbReportLogs.map((l) => l.student_id).filter(Boolean),
+            ]),
+          ];
+
+          const studentNames = {};
+          seededStudents.forEach((s) => {
+            if (s.student_id) {
+              studentNames[s.student_id] =
+                [s.first_name, s.last_name].filter(Boolean).join(" ").trim() ||
+                s.email ||
+                s.student_id;
+            }
+          });
+
+          const missingIds = allStudentIds.filter((id) => !studentNames[id]);
+          if (missingIds.length > 0) {
+            const { data: uRows } = await sb
+              .from("users")
+              .select("user_id, first_name, last_name, email")
+              .in("user_id", missingIds);
+            (uRows || []).forEach((u) => {
+              studentNames[u.user_id] =
+                [u.first_name, u.last_name].filter(Boolean).join(" ").trim() ||
+                u.email ||
+                u.user_id;
+            });
+          }
+          dbReportStudentsMap = studentNames;
+          reportLoadedFromDb = true;
+        } catch (err) {
+          console.warn("Class report DB warning:", err?.message || err);
+          reportDbError =
+            err?.message || "Could not load live attendance reports.";
+        } finally {
+          loadingReportData = false;
+          if (role === "faculty" && view === "reports") {
+            const bodyEl = $("#reportTableBody");
+            if (bodyEl) bodyEl.innerHTML = renderReportRows();
+          }
+        }
+      }
+
+      function buildLiveReportRows() {
+        if (!dbReportSessions.length) return [];
+
+        const logsBySession = new Map();
+        dbReportLogs.forEach((l) => {
+          if (!l.session_id) return;
+          if (!logsBySession.has(l.session_id)) logsBySession.set(l.session_id, []);
+          logsBySession.get(l.session_id).push(l);
+        });
+
+        const enrollByCourse = new Map();
+        dbReportEnrollments.forEach((e) => {
+          if (!e.course_id || !e.student_id) return;
+          if (!enrollByCourse.has(e.course_id)) {
+            enrollByCourse.set(e.course_id, new Set());
+          }
+          enrollByCourse.get(e.course_id).add(e.student_id);
+        });
+
+        return dbReportSessions.map((ses) => {
+          const crs = dbReportCoursesMap[ses.course_id] || {};
+          const courseLabel =
+            crs.course_code && crs.course_name
+              ? `${crs.course_code} - ${crs.course_name}`
+              : crs.course_code || crs.course_name || "Class Session";
+          const dt = new Date(ses.started_at || ses.created_at || Date.now());
+          const dateStr = Number.isNaN(dt.getTime())
+            ? String(ses.started_at || "").slice(0, 10)
+            : dt.toLocaleDateString("en-CA");
+
+          const sessionLogs = logsBySession.get(ses.session_id) || [];
+          const enrolledSet = enrollByCourse.get(ses.course_id) || new Set();
+          const participantIds = new Set([
+            ...enrolledSet,
+            ...sessionLogs.map((l) => l.student_id).filter(Boolean),
+          ]);
+
+          const logByStudent = new Map();
+          sessionLogs.forEach((l) => {
+            if (l.student_id) logByStudent.set(l.student_id, l);
+          });
+
+          const byStatus = { absent: [], late: [], present: [] };
+          participantIds.forEach((sid) => {
+            const name = dbReportStudentsMap[sid] || sid;
+            const logRow = logByStudent.get(sid);
+            const st = String(logRow?.status || "").trim().toLowerCase();
+            if (st === "late" || st === "tardy" || st === "l") {
+              byStatus.late.push(name);
+            } else if (st === "present" || st === "p") {
+              byStatus.present.push(name);
+            } else {
+              byStatus.absent.push(name);
+            }
+          });
+
+          byStatus.absent.sort((a, b) => a.localeCompare(b));
+          byStatus.late.sort((a, b) => a.localeCompare(b));
+          byStatus.present.sort((a, b) => a.localeCompare(b));
+
+          return {
+            key: String(ses.session_id),
+            date: dateStr,
+            course: courseLabel,
+            enrolled: participantIds.size,
+            byStatus,
+          };
+        });
+      }
+
+      function renderGroupedReportRoster(byStatus) {
         return ["absent", "late", "present"]
           .map((status) => {
-            const names = getReportStudentNames(row, status).sort((a, b) =>
-              a.localeCompare(b),
-            );
+            const names = Array.isArray(byStatus?.[status]) ? byStatus[status] : [];
             const label = `${status[0].toUpperCase()}${status.slice(1)}`;
             const columns =
               names.length < 10
@@ -1555,39 +1720,83 @@
                     : names.length <= 40
                       ? 4
                       : 5;
-            return `<section class="student-status-group"><h4 class="student-status-heading student-status-${status}">${label}</h4><ul class="subject-student-list" style="--student-columns:${columns}" aria-label="${label} students">${names.map((name) => `<li class="student-status-${status}">${name}</li>`).join("")}</ul></section>`;
+            const items = names.length
+              ? names
+                  .map(
+                    (name) =>
+                      `<li class="student-status-${status}">${esc(name)}</li>`,
+                  )
+                  .join("")
+              : `<li class="student-status-${status}" style="opacity:0.75">None</li>`;
+            return `<section class="student-status-group"><h4 class="student-status-heading student-status-${status}">${label} (${names.length})</h4><ul class="subject-student-list" style="--student-columns:${columns}" aria-label="${label} students">${items}</ul></section>`;
           })
           .join("");
       }
-      function toggleReportRoster(index, button) {
-        const roster = document.getElementById(`reportRoster${index}`);
+
+      function toggleReportRoster(rowKey, button) {
+        const safeId = String(rowKey).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const roster = document.getElementById(`reportRoster_${safeId}`);
+        if (!roster) return;
         const isExpanded = button.getAttribute("aria-expanded") === "true";
-        roster.hidden = isExpanded;
-        button.setAttribute("aria-expanded", String(!isExpanded));
-        button.textContent = isExpanded ? "View students" : "Hide students";
+        const next = !isExpanded;
+        roster.hidden = !next;
+        button.setAttribute("aria-expanded", String(next));
+        button.textContent = next ? "Hide students" : "View students";
+        if (next) expandedReportKeys.add(String(rowKey));
+        else expandedReportKeys.delete(String(rowKey));
       }
+
       function renderReportRows() {
         const selectedTerm = REPORT_TERMS.find(
           (term) => term.value === reportTerm,
         );
-        const rows = REPORT_ROWS.map((row, index) => ({ row, index })).filter(
-          ({ row }) =>
+        const liveRows = buildLiveReportRows();
+        const sourceRows =
+          liveRows.length || reportLoadedFromDb
+            ? liveRows
+            : REPORT_ROWS.map((row, index) => ({
+                key: `sample-${index}`,
+                date: row.date,
+                course: row.course,
+                enrolled: row.enrolled,
+                byStatus: {
+                  absent: getReportStudentNames(row, "absent").sort((a, b) =>
+                    a.localeCompare(b),
+                  ),
+                  late: getReportStudentNames(row, "late").sort((a, b) =>
+                    a.localeCompare(b),
+                  ),
+                  present: getReportStudentNames(row, "present").sort((a, b) =>
+                    a.localeCompare(b),
+                  ),
+                },
+              }));
+
+        const rows = sourceRows.filter(
+          (row) =>
             reportRowIsInTerm(row, selectedTerm) &&
             getReportMonthKey(row.date) === reportMonth,
         );
+
         if (!rows.length) {
           const monthLabel = REPORT_MONTH_OPTIONS.find(
             (month) => month.value === reportMonth,
           ).label;
-          return `<tr class="report-empty-row"><td colspan="4">No attendance records for ${monthLabel}.</td></tr>`;
+          if (loadingReportData && !reportLoadedFromDb) {
+            return `<tr class="report-empty-row"><td colspan="4">Loading attendance records for ${esc(monthLabel)}...</td></tr>`;
+          }
+          return `<tr class="report-empty-row"><td colspan="4">No attendance records for ${esc(monthLabel)}.</td></tr>`;
         }
+
         return rows
-          .map(
-            ({ row, index }) =>
-              `<tr><td>${row.date}</td><td>${row.course}</td><td>${row.enrolled}</td><td><button class="report-roster-button" type="button" aria-expanded="false" aria-controls="reportRoster${index}" onclick="toggleReportRoster(${index}, this)">View students</button></td></tr><tr class="report-roster-row" id="reportRoster${index}" hidden><td colspan="4"><div class="subject-student-columns" role="group" aria-label="${row.course} attendance roster">${renderReportRoster(row)}</div></td></tr>`,
-          )
+          .map((row) => {
+            const safeId = String(row.key).replace(/[^a-zA-Z0-9_-]/g, "_");
+            const isOpen = expandedReportKeys.has(String(row.key));
+            return `<tr><td>${esc(row.date)}</td><td>${esc(row.course)}</td><td>${esc(row.enrolled)}</td><td><button class="report-roster-button" type="button" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="reportRoster_${safeId}" onclick="toggleReportRoster('${esc(row.key)}', this)">${isOpen ? "Hide students" : "View students"}</button></td></tr><tr class="report-roster-row" id="reportRoster_${safeId}" ${isOpen ? "" : "hidden"}><td colspan="4"><div class="subject-student-columns" role="group" aria-label="${esc(row.course)} attendance roster">${renderGroupedReportRoster(row.byStatus)}</div></td></tr>`;
+          })
           .join("");
       }
+
       function changeReportTerm(value) {
         const term = REPORT_TERMS.find((item) => item.value === value);
         if (!term || term.disabled) return;
@@ -1639,32 +1848,140 @@
         reportMonth = value;
         $("#reportTableBody").innerHTML = renderReportRows();
       }
-      function startSession() {
+      async function syncLiveRosterFromDb(sessionObj) {
+        const sb = getSupabaseClient();
+        const dbSessionId = sessionObj?.dbSessionId || sessionObj?.id;
+        if (!sb || !dbSessionId) return;
         try {
+          const { data: logs, error } = await sb
+            .from("attendance_logs")
+            .select("*")
+            .eq("session_id", dbSessionId)
+            .order("scanned_at", { ascending: false });
+          if (error || !Array.isArray(logs)) return;
+
+          const studentIds = [
+            ...new Set(logs.map((l) => l.student_id).filter(Boolean)),
+          ];
+          const studentInfoMap = new Map(
+            seededStudents.map((s) => [s.student_id, s]),
+          );
+          const missingIds = studentIds.filter((id) => !studentInfoMap.has(id));
+
+          if (missingIds.length > 0) {
+            const { data: uRows } = await sb
+              .from("users")
+              .select("user_id, first_name, last_name, email")
+              .in("user_id", missingIds);
+            (uRows || []).forEach((u) => {
+              studentInfoMap.set(u.user_id, {
+                student_id: u.user_id,
+                first_name: u.first_name,
+                last_name: u.last_name,
+                email: u.email,
+              });
+            });
+          }
+
+          const mappedCheckins = logs.map((l) => {
+            const stu = studentInfoMap.get(l.student_id) || {};
+            const fullName =
+              [stu.first_name, stu.last_name].filter(Boolean).join(" ").trim() ||
+              stu.email ||
+              l.student_id ||
+              "Student";
+            const ts = l.scanned_at ? new Date(l.scanned_at).getTime() : Date.now();
+            const locLabel =
+              l.location_status ||
+              (Number.isFinite(Number(l.latitude)) &&
+              Number.isFinite(Number(l.longitude))
+                ? "Onsite"
+                : "Location unavailable");
+            return {
+              name: `${fullName} (${l.status || "Present"})`,
+              locationStatus: locLabel,
+              at: Number.isFinite(ts) ? ts : Date.now(),
+              mode: l.mode || "QR",
+            };
+          });
+
+          const current = S.get() || sessionObj;
+          if (!current) return;
+          const updated = {
+            ...current,
+            checkins: mappedCheckins,
+            updatedAt: Date.now(),
+          };
+          S.set(updated);
+          saveSharedSession(updated);
+          if (view === "session") {
+            paintRoster(updated, false);
+          }
+        } catch (err) {
+          console.warn("Live roster DB sync warning:", err?.message || err);
+        }
+      }
+
+      async function startSession(courseId = null) {
+        try {
+          const targetCourse =
+            dbCourses.find((c) => c.course_id === (courseId || activeCourseId)) ||
+            dbCourses[0] ||
+            null;
+          const label = targetCourse
+            ? `${targetCourse.course_code} - ${targetCourse.course_name}`
+            : DEFAULT_COURSE;
+
           const current = readSharedSession();
           if (current && current.end > Date.now()) {
             S.set(current);
             lastTk = -1;
             go("session");
+            void syncLiveRosterFromDb(current);
             return;
           }
-          const start = Date.now();
+
+          let dbSession = null;
+          const startFn = window.FlashBackend?.startClassSession;
+          if (targetCourse?.course_id && typeof startFn === "function") {
+            const res = await startFn(targetCourse.course_id);
+            if (res?.error && !res?.session) {
+              throw new Error(res.error);
+            }
+            dbSession = res?.session || null;
+          }
+
+          const startMs = dbSession?.started_at
+            ? new Date(dbSession.started_at).getTime()
+            : Date.now();
+          const durationMs =
+            Number(dbSession?.expiration_timer_minutes) > 0
+              ? Number(dbSession.expiration_timer_minutes) * 60 * 1000
+              : LEN;
+          const endMs = dbSession?.expires_at
+            ? new Date(dbSession.expires_at).getTime()
+            : startMs + durationMs;
+
           const session = {
-            id: `${start.toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
-            course: COURSE,
-            start,
-            end: start + LEN,
+            id: dbSession?.session_id || `${startMs.toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+            dbSessionId: dbSession?.session_id || null,
+            qr_code_hash: dbSession?.qr_code_hash || null,
+            course: label,
+            courseId: targetCourse?.course_id || null,
+            start: startMs,
+            end: endMs,
             capacity: CAP,
-            updatedAt: start,
+            updatedAt: Date.now(),
             checkins: [],
           };
           saveSharedSession(session);
           S.set(session);
           lastTk = -1;
           go("session");
+          void syncLiveRosterFromDb(session);
         } catch (error) {
           modal(
-            `<h3>Could not start the browser-only session</h3><p class="sub">${esc(error.message)}</p><button class="btn full" onclick="closeModal()">Close</button>`,
+            `<h3>Could not start the session</h3><p class="sub">${esc(error.message)}</p><button class="btn full" onclick="closeModal()">Close</button>`,
           );
         }
       }
@@ -1672,22 +1989,26 @@
         const container = $("#qr");
         if (!container) return;
         if (!window.QRCode) {
-          container.textContent = "QR generator unavailable. Check the local qrcodejs file.";
+          container.textContent =
+            "QR generator unavailable. Check the local qrcodejs file.";
           return;
         }
         try {
-          const payload = {
-            type: "FLASH_ATTENDANCE",
-            sessionId: session.id,
-            course: session.course,
-            sessionStart: session.start,
-            token,
-            expiresAt: session.start + (token + 1) * TOKEN_MS,
-            mode: "BROWSER_ONLY",
-          };
+          const qrText = session.qr_code_hash
+            ? session.qr_code_hash
+            : JSON.stringify({
+                type: "FLASH_ATTENDANCE",
+                sessionId: session.id,
+                course: session.course,
+                courseId: session.courseId || null,
+                sessionStart: session.start,
+                token,
+                expiresAt: session.start + (token + 1) * TOKEN_MS,
+                mode: "LIVE_SESSION",
+              });
           container.replaceChildren();
           new QRCode(container, {
-            text: JSON.stringify(payload),
+            text: qrText,
             width: 320,
             height: 320,
             colorDark: "#0f1533",
@@ -1742,7 +2063,7 @@
               .sort((a, b) => b.at - a.at)
               .map((c, i) => rowHtml(c, fresh && !i))
               .join("")
-          : `<div class="empty"><i class="ph ph-users"></i><p>Waiting for students to check in</p></div>`;
+          : `<div class="empty"><i class="ph ph-users"></i><p>No attendance records yet</p></div>`;
         $("#cnt").textContent = checkins.length;
         $("#cbar").style.width =
           Math.min((checkins.length / CAP) * 100, 100) + "%";
@@ -1813,12 +2134,18 @@
           }
         } catch (error) {
           const status = $("#session-status");
-          if (status) status.textContent = `Browser-only roster unavailable: ${error.message}`;
-          else console.error("Could not read the browser-only attendance roster.", error);
+          if (status)
+            status.textContent = `Roster unavailable: ${error.message}`;
+          else console.error("Could not read the attendance roster.", error);
         }
       }
       setInterval(tick, 500);
       setInterval(refreshSession, 500);
+      setInterval(() => {
+        if (role === "faculty" && view === "session" && S.get()) {
+          void syncLiveRosterFromDb(S.get());
+        }
+      }, 3000);
       window.addEventListener("storage", (event) => {
         if (event.key === STORAGE_KEY || event.key === null) refreshSession();
       });
@@ -1828,16 +2155,26 @@
           refreshSession();
         }
       });
-      function endSession() {
+      async function endSession() {
         if (endingSession) return;
         endingSession = true;
         const ended = S.get();
+        const dbSessionId = ended?.dbSessionId || ended?.id || null;
+        const closeFn = window.FlashBackend?.closeClassSession;
+        if (dbSessionId && typeof closeFn === "function") {
+          try {
+            await closeFn(dbSessionId, "QR");
+          } catch (err) {
+            console.warn("Close session DB warning:", err?.message || err);
+          }
+        }
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch (error) {
           const status = $("#session-status");
-          if (status) status.textContent = `Could not close the browser-only session: ${error.message}`;
-          else console.error("Could not close the browser-only session.", error);
+          if (status)
+            status.textContent = `Could not close the session: ${error.message}`;
+          else console.error("Could not close the session.", error);
           endingSession = false;
           return;
         }
@@ -1845,33 +2182,76 @@
         lastTk = -1;
         const nl = $("#navlive");
         if (nl) nl.hidden = true;
-        const checkins = ended && Array.isArray(ended.checkins)
-          ? ended.checkins
-          : [];
+        const checkins =
+          ended && Array.isArray(ended.checkins) ? ended.checkins : [];
         const count = checkins.length;
-        const rate = ended && ended.capacity
-          ? Math.round((count / ended.capacity) * 100)
-          : 0;
+        const rate =
+          ended && ended.capacity
+            ? Math.round((count / ended.capacity) * 100)
+            : 0;
         modal(`<div style="display:grid;place-items:center;margin-bottom:14px"><span class="ico info" style="width:64px;height:64px;font-size:32px;border-radius:50%"><i class="ph ph-chart-bar"></i></span></div>
-<h3>Live Session Summary</h3><p class="sub">Session ended for ${esc(ended ? ended.course : COURSE)}</p>
+<h3>Live Session Summary</h3><p class="sub">Session ended for ${esc(ended ? ended.course : DEFAULT_COURSE)}</p>
 <div class="kv"><span>Check-ins</span><b>${count} / ${ended ? ended.capacity : CAP}</b></div>
 <div class="kv"><span>Attendance rate</span><b>${rate}%</b></div>
 <button class="btn full" style="margin-top:14px" onclick="closeModal();go('home')">Back to My Classes</button>`);
         endingSession = false;
       }
+
+      function renderFacultyClassesList(activeSession) {
+        if (loadingClasses) {
+          return `<div class="panel pad"><p style="margin:0;color:var(--muted)">Loading classes from database...</p></div>`;
+        }
+        if (classesError) {
+          return `<div class="panel pad"><div class="note bad" style="margin:0"><b>Could not load classes</b><span>${esc(classesError)}</span></div></div>`;
+        }
+        if (!dbCourses.length) {
+          return `<div class="panel center"><i class="ph ph-chalkboard-teacher"></i><h3>No classes yet</h3><p>Create your first class and enroll students to get started.</p><button class="btn" onclick="openCreateClassModal()"><i class="ph-bold ph-plus"></i>Create class</button></div>`;
+        }
+
+        return dbCourses
+          .map((course, idx) => {
+            const enrolledCount = (enrollmentsByCourse[course.course_id] || [])
+              .length;
+            const slotClass = idx === 0 ? "panel slot next" : "panel slot";
+            const meta = [
+              course.grade_level,
+              course.strand,
+              `${enrolledCount} ${enrolledCount === 1 ? "student" : "students"} enrolled`,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            return `
+              <div class="${slotClass}">
+                <div class="t">${esc(course.course_code || "CLASS")}<small>${esc(course.grade_level || "SHS")}</small></div>
+                <div>
+                  <h3>${esc(course.course_name || "Untitled Class")}</h3>
+                  <p>${esc(meta)}</p>
+                </div>
+                <div class="slot-actions">
+                  <button type="button" class="btn ghost" onclick="openManageStudentsModal('${esc(course.course_id)}')">
+                    <i class="ph ph-user-plus"></i>Add / View students
+                  </button>
+                  <button type="button" class="btn flash" onclick="startSession('${esc(course.course_id)}')">
+                    <i class="ph-bold ph-${activeSession ? "broadcast" : "play"}"></i>${activeSession ? "Resume session" : "Start session"}
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
       VIEWS.faculty = (v) => {
         const s = S.get();
         if (v === "home")
           return (
             head(
               "My Classes",
-              "Start a browser-only session to open check-in for your class.",
+              "Create a class, enroll students, and start check-in sessions.",
+              `<button type="button" class="btn" onclick="openCreateClassModal()"><i class="ph-bold ph-plus"></i>Create class</button>`,
             ) +
-            `
-<h2 class="sec">Today</h2>
-<div class="panel slot next"><div class="t">08:00<small>to 09:30</small></div><div><h3>${COURSE}</h3><p>Room 304 &middot; 45 students enrolled</p></div>
-<button class="btn flash" onclick="startSession()"><i class="ph-bold ph-${s ? "broadcast" : "play"}"></i>${s ? "Resume session" : "Start session"}</button></div>
-<div class="panel slot later"><div class="t">14:00<small>to 15:30</small></div><div><h3>CS102 - Algorithms</h3><p>Room 305 &middot; 38 students enrolled</p></div><button class="btn" disabled>Upcoming</button></div>`
+            `<div class="sec-row"><h2 class="sec">Your Classes</h2></div>${renderFacultyClassesList(s)}`
           );
         if (v === "session") {
           if (!s)
@@ -1886,24 +2266,24 @@
           return (
             head(
               "Live Session",
-              `${esc(s.course)} &middot; Room 304`,
+              `${esc(s.course)}`,
               '<span class="tag ok"><span class="pulse"></span>Live</span>',
             ) +
-            `
-<div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
+            `<div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
 <div class="top"><h2>Check-in is open</h2><span class="tag">Closes automatically</span></div>
 <div class="stagebody"><div><div class="timer" id="timer" role="timer" aria-label="Time remaining"><span class="dg">3</span><span class="dg">0</span><span class="colon">:</span><span class="dg">0</span><span class="dg">0</span></div>
-<p class="tnote">This browser-only session is shared across tabs in this browser.</p><div class="bar"><i id="tbar"></i></div></div>
+<p class="tnote">Session timer and rotating check-in QR code.</p><div class="bar"><i id="tbar"></i></div></div>
 <div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
 <button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
-<aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Verify Campus Location — location status and check-in time appear here only. No backend or cross-device sync.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
+<aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Attendance check-ins appear here when recorded.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
           );
         }
         if (v === "reports") {
           return (
             head(
               "Class Reports",
-              "Past attendance for your classes. Names shown are demo data.",
+              "Attendance records per class and academic period.",
+              `<button type="button" class="btn ghost" onclick="loadFacultyClassReports()"><i class="ph ph-arrow-clockwise"></i>Refresh Reports</button>`,
             ) +
             `<div class="report-filters"><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
           );
@@ -1911,7 +2291,57 @@
       };
 
       const account = FlashAuth.requireRole("professor");
-      if (account) boot({ name: account.name, role: "faculty" });
+      if (account)
+        boot({
+          name: account.name,
+          role: "faculty",
+          email: account.email,
+          id: account.id,
+        });
+    </script>
+    <script type="module">
+      function resolveLocalModuleUrl(relPath) {
+        try {
+          const loc = window.location;
+          if (!loc || !/^https?:$/i.test(loc.protocol)) return null;
+          const base = new URL("./", loc.href);
+          if (!/^https?:$/i.test(base.protocol)) return null;
+          return new URL(relPath.replace(/^\.\//, ""), base.href).href;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      async function initFlashBackendModule() {
+        try {
+          const supabaseUrl = resolveLocalModuleUrl("./resources/js/supabase.js");
+          const serviceUrl = resolveLocalModuleUrl("./resources/js/attendance-service.js");
+          if (!supabaseUrl || !serviceUrl) {
+            return;
+          }
+          const [{ supabase }, serviceMod] = await Promise.all([
+            import(supabaseUrl),
+            import(serviceUrl),
+          ]);
+          window.FlashBackend = {
+            supabase,
+            getUserSessionProfile: serviceMod.getUserSessionProfile,
+            getFacultyCourses: serviceMod.getFacultyCourses,
+            startClassSession: serviceMod.startClassSession,
+            submitStudentCheckin: serviceMod.submitStudentCheckin,
+            closeClassSession: serviceMod.closeClassSession,
+            getDirectorOverviewStats: serviceMod.getDirectorOverviewStats,
+          };
+          window.dispatchEvent(new Event("flash-backend-ready"));
+          if (role === "faculty" && view === "reports") {
+            void loadFacultyClassReports();
+          }
+        } catch (err) {
+          console.warn("FlashBackend module load skipped:", err?.message || err);
+        }
+      }
+
+      void initFlashBackendModule();
     </script>
     <script>
       (function () {

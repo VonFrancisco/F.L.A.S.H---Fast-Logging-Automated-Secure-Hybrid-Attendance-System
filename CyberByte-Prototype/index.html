@@ -179,12 +179,12 @@
                 <div class="brand-copy">
                     <p>Fast Logging Automated Secure Hybrid attendance for Senior High School Students of Asia Pacific College.</p>
                 </div>
-                <div class="brand-footer">Asia Pacific College ? Student, faculty, and director portals.</div>
+                <div class="brand-footer">Asia Pacific College • Student, faculty, and director portals.</div>
             </aside>
 
             <section class="form-panel">
                 <div class="form-content">
-                    <p class="eyebrow">Prototype demonstration</p>
+                    <p class="eyebrow">F.L.A.S.H. Portal</p>
                     <h2>Welcome back</h2>
                     <p class="intro">Choose your role and sign in to explore your portal.</p>
 
@@ -195,18 +195,41 @@
                     </div>
 
                     <form id="loginForm">
-                        <label class="field"><span class="field-label">Email</span><input id="credential" name="demoEmail" type="email" autocomplete="off" placeholder="name@student.apc.edu.ph" required></label>
-                        <label class="field"><span class="field-label">Password</span><span class="input-wrap"><input id="password" name="demoPassword" type="password" autocomplete="off" placeholder="Enter your password" required><button class="toggle-password" id="togglePassword" type="button" aria-label="Show password">Show</button></span></label>
+                        <label class="field"><span class="field-label">Email</span><input id="credential" name="email" type="email" autocomplete="username" placeholder="name@student.apc.edu.ph" required></label>
+                        <label class="field"><span class="field-label">Password</span><span class="input-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" id="togglePassword" type="button" aria-label="Show password">Show</button></span></label>
                         <div class="form-options">Access lasts for this browser session</div>
                         <button class="submit-button" type="submit">Sign in as Student</button>
                         <p class="status" id="status" role="status" aria-live="polite"></p>
                     </form>
-                    <p class="security-note">Frontend prototype: passwords are not verified, stored, or sent. Your display name is derived from your email.</p>
+                    <p class="security-note">Sign in with your institutional account to access F.L.A.S.H.</p>
                 </div>
             </section>
         </section>
     </main>
 
+    <!-- Adjust path if supabase.js / attendance-service.js are placed in resources/js/ instead of ../ -->
+<script type="module">
+  import { supabase } from './resources/js/supabase.js';
+  import {
+    getUserSessionProfile,
+    getFacultyCourses,
+    startClassSession,
+    submitStudentCheckin,
+    closeClassSession,
+    getDirectorOverviewStats
+  } from './resources/js/attendance-service.js';
+
+  window.FlashBackend = {
+    supabase,
+    getUserSessionProfile,
+    getFacultyCourses,
+    startClassSession,
+    submitStudentCheckin,
+    closeClassSession,
+    getDirectorOverviewStats
+  };
+  window.dispatchEvent(new Event('flash-backend-ready'));
+</script>
     <script src="resources/js/portal-auth.js" defer></script>
 </body>
 </html>
