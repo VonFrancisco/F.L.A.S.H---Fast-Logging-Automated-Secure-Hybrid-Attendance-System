@@ -1,0 +1,1943 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F.L.A.S.H. - SHS Professor Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <style>
+      :root {
+        --ultra: #2a3fff;
+        --ultra-2: #1f31d6;
+        --deep: #0e1a66;
+        --flash: #ffd426;
+        --canvas: #edf0f9;
+        --line: #dce1f1;
+        --ink: #0f1533;
+        --muted: #5b6386;
+        --ok: #0e9f6e;
+        --bad: #e03e4e;
+        --warn: #b87400;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font:
+          15px/1.5 "Instrument Sans",
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      .d {
+        font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ultra);
+        outline-offset: 2px;
+      }
+      .side :focus-visible {
+        outline-color: var(--flash);
+      }
+      .app {
+        display: flex;
+        height: 100vh;
+      }
+      .side {
+        width: 252px;
+        background: var(--deep);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 22px 14px;
+        flex-shrink: 0;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 10px 28px;
+        font:
+          700 21px "Bricolage Grotesque",
+          sans-serif;
+      }
+      .bolt {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--flash);
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        transform: rotate(-6deg);
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: #b9c2f5;
+        font-weight: 500;
+        text-align: left;
+        transition: background 0.15s;
+      }
+      .nav button:hover {
+        background: rgba(255, 255, 255, 0.09);
+        color: #fff;
+      }
+      .nav button.on {
+        background: #fff;
+        color: var(--deep);
+        font-weight: 600;
+      }
+      .nav i {
+        font-size: 19px;
+      }
+      .livebadge {
+        margin-left: auto;
+        font:
+          700 12px "Bricolage Grotesque",
+          sans-serif;
+        background: var(--flash);
+        color: var(--deep);
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-variant-numeric: tabular-nums;
+      }
+      .me {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .av {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--flash);
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .who {
+        min-width: 0;
+        flex: 1;
+      }
+      .who b,
+      .who small {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .who small {
+        color: #b9c2f5;
+        font-size: 12px;
+      }
+      .out {
+        background: none;
+        border: 0;
+        color: #b9c2f5;
+        font-size: 19px;
+        padding: 4px;
+      }
+      .out:hover {
+        color: #fff;
+      }
+      .main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 34px 44px 56px;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .head h1 {
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      .head p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+      .right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 99px;
+        background: #fff;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      .pad {
+        padding: 26px;
+      }
+      .sec {
+        font-size: 18px;
+        margin: 0 0 14px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 12px;
+        font-weight: 600;
+        background: var(--ultra);
+        color: #fff;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--ultra-2);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.flash {
+        background: var(--flash);
+        color: var(--deep);
+      }
+      .btn.flash:hover {
+        background: #ffe066;
+      }
+      .btn.bad {
+        background: var(--bad);
+      }
+      .btn.bad:hover {
+        background: #c92f3f;
+      }
+      .btn.ghost {
+        background: none;
+        color: var(--ultra);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .btn.ghost:hover {
+        background: #f4f6fe;
+      }
+      .btn.full {
+        width: 100%;
+      }
+      .btn[disabled] {
+        background: #e6e9f4;
+        color: #8890ae;
+        cursor: not-allowed;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 11px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .tag.ok {
+        background: #ddf6ec;
+        color: #07704d;
+      }
+      .tag.info {
+        background: #e4e8ff;
+        color: #1f31d6;
+      }
+      .tag.bad {
+        background: #fde4e7;
+        color: #b42335;
+      }
+      .tag.warn {
+        background: #fff0cc;
+        color: #8a5700;
+      }
+      .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: pl 1.6s infinite;
+      }
+      @keyframes pl {
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 130px 1fr auto;
+        gap: 24px;
+        align-items: center;
+        padding: 22px 26px;
+        margin-bottom: 14px;
+      }
+      .slot.next {
+        border-left: 6px solid var(--ultra);
+      }
+      .slot.later {
+        opacity: 0.65;
+      }
+      .slot .t {
+        font:
+          700 26px/1 "Bricolage Grotesque",
+          sans-serif;
+      }
+      .slot .t small {
+        display: block;
+        font: 500 13px "Instrument Sans";
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .slot h3 {
+        font-size: 21px;
+      }
+      .slot p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .session {
+        display: grid;
+        grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+      .stage {
+        background: var(--ultra);
+        color: #fff;
+        border-radius: 26px;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stage > .ghostbolt {
+        position: absolute;
+        right: -30px;
+        bottom: -50px;
+        font-size: 280px;
+        color: #fff;
+        opacity: 0.06;
+        pointer-events: none;
+      }
+      .stage .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        position: relative;
+      }
+      .stage h2 {
+        font-size: 22px;
+      }
+      .stage .tag {
+        background: var(--flash);
+        color: var(--deep);
+      }
+      .stagebody {
+        display: flex;
+        gap: 34px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 30px 0 26px;
+        position: relative;
+      }
+      .timer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dg {
+        width: 70px;
+        height: 100px;
+        border-radius: 16px;
+        background: #fff;
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font:
+          700 68px/1 "Bricolage Grotesque",
+          sans-serif;
+        position: relative;
+        transition: background 0.3s;
+      }
+      .dg::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        background: rgba(14, 26, 102, 0.12);
+      }
+      .colon {
+        font:
+          700 54px "Bricolage Grotesque",
+          sans-serif;
+        color: var(--flash);
+      }
+      .timer.low .dg {
+        background: var(--flash);
+      }
+      .tnote {
+        color: #c9d0ff;
+        font-size: 14px;
+        margin: 16px 0 10px;
+        max-width: 300px;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--flash);
+        border-radius: 9px;
+        transition: width 0.5s linear;
+      }
+      .ticket {
+        background: #fff;
+        color: var(--ink);
+        border-radius: 22px;
+        padding: 18px;
+        text-align: center;
+        position: relative;
+        width: min(100%, 358px);
+      }
+      .ticket svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .ticket canvas,
+      .ticket img {
+        display: block;
+        width: 320px;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+      .ticket small {
+        display: block;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .ticket .bar {
+        background: #e4e8ff;
+        margin-top: 8px;
+      }
+      .ticket .bar i {
+        background: var(--ultra);
+      }
+      .roster {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 210px);
+        min-height: 360px;
+      }
+      .rhead {
+        padding: 20px 22px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .rhead .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .rhead b {
+        font:
+          700 26px "Bricolage Grotesque",
+          sans-serif;
+      }
+      .rhead .bar {
+        background: #e4e8ff;
+        margin-top: 12px;
+      }
+      .roster-note {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .rhead .bar i {
+        background: var(--ultra);
+      }
+      .rlist {
+        overflow-y: auto;
+        padding: 8px;
+        flex: 1;
+      }
+      .ri {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 12px;
+      }
+      .ri.new {
+        animation: in 0.5s;
+      }
+      @keyframes in {
+        from {
+          background: #fff3bf;
+          transform: translateY(-6px);
+        }
+      }
+      .ri .av {
+        width: 34px;
+        height: 34px;
+        background: #e4e8ff;
+        color: var(--ultra);
+        font-size: 13px;
+      }
+      .ri b {
+        display: block;
+        font-size: 14px;
+      }
+      .ri small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .ri > i {
+        margin-left: auto;
+        color: var(--ok);
+        font-size: 20px;
+      }
+      .empty {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 20px;
+        gap: 6px;
+        height: 100%;
+      }
+      .empty i {
+        font-size: 38px;
+        color: #a9b1d6;
+      }
+      .ledger {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 22px;
+      }
+      .ledger > div {
+        padding: 26px;
+        border-left: 1px solid var(--line);
+      }
+      .ledger > div:first-child {
+        border: 0;
+      }
+      .ledger small {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .ledger b {
+        display: block;
+        font:
+          700 44px/1.1 "Bricolage Grotesque",
+          sans-serif;
+        margin: 8px 0 6px;
+      }
+      .ledger span {
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .up {
+        color: var(--ok) !important;
+      }
+      .dn {
+        color: var(--bad) !important;
+      }
+      .chart {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        gap: 8px;
+      }
+      .ylab {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 260px;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+      }
+      .bars {
+        height: 260px;
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 0 10px;
+        background: linear-gradient(var(--line) 1px, transparent 1px) 0 0/100%
+          25%;
+        border-bottom: 1px solid var(--line);
+      }
+      .col {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        position: relative;
+      }
+      .col i {
+        width: 100%;
+        max-width: 56px;
+        margin: 0 auto;
+        height: 0;
+        background: #b9c2ff;
+        border-radius: 10px 10px 0 0;
+        transition:
+          height 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+          background 0.15s;
+        position: relative;
+      }
+      .col.hi i,
+      .col:hover i {
+        background: var(--ultra);
+      }
+      .col em {
+        position: absolute;
+        top: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: #fff;
+        font: 600 12px "Instrument Sans";
+        font-style: normal;
+        padding: 3px 8px;
+        border-radius: 7px;
+        opacity: 0;
+        transition: opacity 0.15s;
+        pointer-events: none;
+      }
+      .col:hover em,
+      .col.hi em {
+        opacity: 1;
+      }
+      .xlab {
+        display: flex;
+        gap: 16px;
+        padding: 8px 10px 0 50px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .xlab span {
+        flex: 1;
+        text-align: center;
+      }
+      .item {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        padding: 22px;
+        margin-bottom: 14px;
+      }
+      .ico {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        flex-shrink: 0;
+      }
+      .ico.bad {
+        background: #fde4e7;
+        color: var(--bad);
+      }
+      .ico.ok {
+        background: #ddf6ec;
+        color: var(--ok);
+      }
+      .ico.info {
+        background: #e4e8ff;
+        color: var(--ultra);
+      }
+      .item h4 {
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      .item p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14.5px;
+        max-width: 70ch;
+      }
+      .center {
+        max-width: 460px;
+        margin: 40px auto;
+        text-align: center;
+        padding: 40px 34px;
+      }
+      .center > i {
+        font-size: 52px;
+        color: var(--ultra);
+      }
+      .center h3 {
+        font-size: 24px;
+        margin: 10px 0 8px;
+      }
+      .center p {
+        color: var(--muted);
+        margin: 0 0 26px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .report-table {
+        overflow-x: auto;
+      }
+      .report-table table {
+        min-width: 640px;
+      }
+      .report-roster-button {
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 4px;
+        color: #fff;
+        background: #69737e;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .report-roster-button:hover {
+        background: #56616c;
+      }
+      .report-roster-button:focus-visible {
+        outline-color: var(--ultra);
+      }
+      .report-roster-row > td {
+        padding: 14px;
+        background: #f6f8fd;
+      }
+      .report-filters {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .report-filters label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .report-empty-row td {
+        padding: 28px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .subject-student-columns {
+        display: grid;
+        grid-template-columns:
+          minmax(110px, 0.75fr) minmax(110px, 0.75fr)
+          minmax(280px, 2fr);
+        gap: 10px;
+      }
+      .student-status-group {
+        min-width: 0;
+      }
+      .student-status-heading {
+        margin: 0 0 6px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .subject-student-list {
+        display: grid;
+        grid-template-columns: repeat(
+          var(--student-columns, 1),
+          minmax(0, 1fr)
+        );
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .subject-student-list li {
+        padding: 4px 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .student-status-absent {
+        color: #8f1c2b;
+        background: #fde4e7;
+      }
+      .student-status-late {
+        color: #754600;
+        background: #fff0cc;
+      }
+      .student-status-present {
+        color: #07704d;
+        background: #ddf6ec;
+      }
+      @media (max-width: 700px) {
+        .subject-student-columns {
+          grid-template-columns: 1fr;
+        }
+      }
+      th {
+        text-align: left;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 14px 24px;
+        background: #f6f8fd;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14.5px;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .stats .panel {
+        padding: 22px 24px;
+      }
+      .stats small {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .stats b {
+        display: block;
+        font:
+          700 40px/1.1 "Bricolage Grotesque",
+          sans-serif;
+        margin-top: 6px;
+      }
+      .notice {
+        display: flex;
+        gap: 14px;
+        padding: 18px 22px;
+        border-radius: 16px;
+        background: #fff0cc;
+        color: #6b4400;
+        margin-bottom: 22px;
+        border-left: 6px solid #f2a900;
+      }
+      .notice i {
+        font-size: 24px;
+      }
+      .notice p {
+        margin: 3px 0 0;
+        font-size: 14.5px;
+      }
+      .scan {
+        max-width: 540px;
+        margin: 0 auto;
+      }
+      .seg {
+        display: inline-flex;
+        background: #edf0f9;
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        padding: 8px 14px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .seg button.on {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(15, 21, 51, 0.12);
+      }
+      .viewfinder {
+        width: 270px;
+        height: 270px;
+        margin: 26px auto 20px;
+        border-radius: 24px;
+        background: var(--deep);
+        display: grid;
+        place-items: center;
+        color: #b9c2f5;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        font-size: 14px;
+      }
+      .viewfinder i {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .viewfinder::before {
+        content: "";
+        position: absolute;
+        inset: 26px;
+        border-radius: 14px;
+        border: 3px solid var(--flash);
+        -webkit-mask:
+          linear-gradient(#000, #000) top/100% 22px no-repeat,
+          linear-gradient(#000, #000) bottom/100% 22px no-repeat;
+        mask:
+          linear-gradient(#000, #000) top/100% 22px no-repeat,
+          linear-gradient(#000, #000) bottom/100% 22px no-repeat;
+      }
+      .viewfinder.on::after {
+        content: "";
+        position: absolute;
+        left: 26px;
+        right: 26px;
+        height: 3px;
+        background: var(--flash);
+        animation: sweep 1.4s ease-in-out infinite alternate;
+      }
+      @keyframes sweep {
+        from {
+          top: 30px;
+        }
+        to {
+          top: 238px;
+        }
+      }
+      .status {
+        min-height: 64px;
+        text-align: center;
+      }
+      .status b {
+        font-size: 18px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+      .status p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .list > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .list > div:last-child {
+        border: 0;
+      }
+      .list small {
+        color: var(--muted);
+        display: block;
+      }
+      .map {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        margin-bottom: 12px;
+        background: #f6f8fd;
+      }
+      .map small {
+        color: var(--muted);
+        display: block;
+      }
+      .link {
+        border: 0;
+        background: none;
+        color: var(--ultra);
+        font-weight: 600;
+      }
+      .link:hover {
+        text-decoration: underline;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(14, 26, 102, 0.6);
+        display: none;
+        place-items: center;
+        padding: 20px;
+        z-index: 50;
+      }
+      .scrim.on {
+        display: grid;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 26px;
+        max-width: 470px;
+        width: 100%;
+        padding: 32px;
+        animation: pop 0.2s;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.96);
+        }
+      }
+      .modal h3 {
+        font-size: 26px;
+        text-align: center;
+      }
+      .modal .sub {
+        text-align: center;
+        color: var(--muted);
+        margin: 4px 0 22px;
+        font-size: 14px;
+      }
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f6f8fd;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 10px;
+      }
+      .kv b {
+        font:
+          700 26px "Bricolage Grotesque",
+          sans-serif;
+      }
+      .note {
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .note.bad {
+        background: #fde4e7;
+        color: #8f1c2b;
+      }
+      .note.info {
+        background: #e4e8ff;
+        color: #1b2bb8;
+      }
+      .note b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .login {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        background: #fff;
+      }
+      .l-art {
+        background: var(--ultra);
+        color: #fff;
+        padding: 48px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+      .l-art h1 {
+        font-size: clamp(40px, 5vw, 68px);
+        line-height: 1;
+        max-width: 9ch;
+        position: relative;
+      }
+      .l-art p {
+        color: #c9d0ff;
+        max-width: 38ch;
+        margin: 18px 0 0;
+        font-size: 17px;
+        position: relative;
+      }
+      .l-art .ghostbolt {
+        position: absolute;
+        right: -60px;
+        bottom: -80px;
+        font-size: 420px;
+        opacity: 0.07;
+      }
+      .l-form {
+        display: grid;
+        place-items: center;
+        padding: 32px;
+      }
+      .l-form form {
+        width: 100%;
+        max-width: 380px;
+      }
+      .l-form h2 {
+        font-size: 30px;
+        margin-bottom: 24px;
+      }
+      .l-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 0 0 6px;
+      }
+      .l-form .f {
+        margin-bottom: 18px;
+      }
+      .l-form input,
+      .l-form select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+      .l-form input:focus,
+      .l-form select:focus {
+        outline: none;
+        border-color: var(--ultra);
+        box-shadow: 0 0 0 3px #dde2ff;
+      }
+      .pick {
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        font-weight: 600;
+      }
+      @media (max-width: 1000px) {
+        .session {
+          grid-template-columns: 1fr;
+        }
+        .ledger {
+          grid-template-columns: 1fr 1fr;
+        }
+        .ledger > div:nth-child(3) {
+          border-left: 0;
+        }
+        .main {
+          padding: 26px 22px 48px;
+        }
+        .slot {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 820px) {
+        .side {
+          width: 72px;
+          padding: 18px 10px;
+        }
+        .side .nav span,
+        .side .logo span:last-child,
+        .who,
+        .livebadge {
+          display: none;
+        }
+        .logo {
+          padding-bottom: 22px;
+          justify-content: center;
+        }
+        .nav button {
+          justify-content: center;
+        }
+        .me {
+          padding: 8px;
+          justify-content: center;
+        }
+        .out {
+          display: none;
+        }
+        .login {
+          grid-template-columns: 1fr;
+        }
+        .l-art {
+          display: none;
+        }
+        .stats {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .me {
+        position: relative;
+        cursor: pointer;
+        user-select: none;
+      }
+      .me:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .logout-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% + 8px);
+        min-width: 170px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 6px;
+        box-shadow: 0 10px 30px rgba(14, 26, 102, 0.35);
+        z-index: 60;
+        display: none;
+      }
+      .logout-menu.on {
+        display: block;
+      }
+      .logout-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: var(--bad);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .logout-menu a:hover {
+        background: #fde4e7;
+      }
+    </style>
+    <script src="resources/node_modules/qrcodejs/qrcode.min.js"></script>
+    <script src="resources/js/portal-auth.js"></script>
+    <script src="resources/js/idle-timeout.js" defer></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="side">
+        <div class="logo">
+          <span class="bolt"><i class="ph-fill ph-lightning"></i></span
+          ><span>F.L.A.S.H.</span>
+        </div>
+        <nav class="nav" id="nav" aria-label="Main"></nav>
+        <div class="me">
+          <div class="av" id="uav">U</div>
+          <div class="who"><b id="uname"></b><small id="urole"></small></div>
+        </div>
+      </aside>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+    <div class="scrim" id="scrim" onclick="if(event.target===this)closeModal()">
+      <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+    </div>
+    <script src="resources/js/attendance-data.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        VIEWS = {};
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const ROLES = {
+        student: {
+          title: "SHS Student",
+          nav: [
+            ["home", "Dashboard", "ph-squares-four"],
+            ["scan", "Scan QR / ID", "ph-qr-code"],
+            ["schedule", "My Schedule", "ph-calendar-blank"],
+            ["history", "Attendance History", "ph-clock-counter-clockwise"],
+          ],
+        },
+        faculty: {
+          title: "SHS Faculty",
+          nav: [
+            ["home", "My Classes", "ph-chalkboard-teacher"],
+            ["session", "Sample Session", "ph-broadcast"],
+            ["reports", "Class Reports", "ph-file-text"],
+          ],
+        },
+        director: {
+          title: "SHS Director",
+          nav: [
+            ["home", "Executive Portal", "ph-chart-pie-slice"],
+            ["reports", "Export Reports", "ph-export"],
+          ],
+        },
+        admin: {
+          title: "System Admin",
+          nav: [
+            ["home", "System Status", "ph-activity"],
+            ["rbac", "Access Control", "ph-shield-check"],
+            ["maintenance", "Maintenance", "ph-database"],
+          ],
+        },
+      };
+      let user = null,
+        role = null,
+        view = null;
+      const time = () =>
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      const currentDate = () =>
+        new Date().toLocaleDateString([], {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      setInterval(() => {
+        document
+          .querySelectorAll(".clk span")
+          .forEach((e) => (e.textContent = time()));
+        document
+          .querySelectorAll(".today-date")
+          .forEach((e) => (e.textContent = currentDate()));
+      }, 1000);
+      function head(t, sub, extra = "") {
+        return `<header class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="right">${extra}<span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span><span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span></div></header>`;
+      }
+      function boot(u) {
+        user = u;
+        role = u.role;
+        $("#uname").textContent = u.name;
+        $("#urole").textContent = ROLES[role].title;
+        $("#uav").textContent = u.name
+          .replace(/^(Prof\.|Dir\.|Dr\.)\s*/, "")
+          .charAt(0)
+          .toUpperCase();
+        $("#nav").innerHTML = ROLES[role].nav
+          .map(
+            ([id, l, ic]) =>
+              `<button data-v="${id}" onclick="go('${id}')"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</button>`,
+          )
+          .join("");
+        go("home");
+        if (window.tick) tick();
+        void refreshSession();
+      }
+      function go(v) {
+        view = v;
+        document
+          .querySelectorAll("#nav button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+        $("#main").innerHTML = VIEWS[role](v);
+        $("#main").scrollTop = 0;
+        if (window.tick) tick();
+      }
+      function modal(h) {
+        $("#modal").innerHTML = h;
+        $("#scrim").classList.add("on");
+      }
+      function closeModal() {
+        $("#scrim").classList.remove("on");
+      }
+
+      const LEN = 30 * 60 * 1000,
+        CAP = 45,
+        TOKEN_MS = 30 * 1000,
+        STORAGE_KEY = "flash.demo.shared-session",
+        COURSE = "CS101 - Data Structures",
+        CAMPUS = { latitude: 14.531052, longitude: 121.021431 };
+      const REPORT_STUDENTS = FLASH_ATTENDANCE_DATA.students;
+      const REPORT_ROWS = FLASH_ATTENDANCE_DATA.rows;
+      const REPORT_MONTH_OPTIONS = [
+        { value: "2026-07", label: "July 2026" },
+        { value: "2026-08", label: "August 2026" },
+        { value: "2026-09", label: "September 2026" },
+        { value: "2026-10", label: "October 2026" },
+        { value: "2026-11", label: "November 2026" },
+        { value: "2026-12", label: "December 2026" },
+        { value: "2027-01", label: "January 2027", disabled: true },
+        { value: "2027-02", label: "February 2027", disabled: true },
+      ];
+      const REPORT_MONTHS_BY_TERM = {
+        term1: ["2026-07", "2026-08", "2026-09", "2026-10"],
+        term2: ["2026-10", "2026-11", "2026-12", "2027-01", "2027-02"],
+      };
+      const REPORT_TERMS = FLASH_ATTENDANCE_DATA.terms;
+      function getReportMonthKey(dateValue) {
+        const date = new Date(dateValue);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      }
+      function reportRowIsInTerm(row, term) {
+        const date = new Date(row.date);
+        return date >= term.start && (!term.end || date < term.end);
+      }
+      let reportTerm = new Date() < REPORT_TERMS[1].start ? "term1" : "term2";
+      let reportMonth = getReportMonthKey(new Date());
+      const availableReportMonths = REPORT_MONTHS_BY_TERM[reportTerm].filter(
+        (month) =>
+          !REPORT_MONTH_OPTIONS.find((option) => option.value === month)
+            .disabled,
+      );
+      if (!availableReportMonths.includes(reportMonth)) {
+        const selectedTerm = REPORT_TERMS.find(
+          (term) => term.value === reportTerm,
+        );
+        reportMonth =
+          [...availableReportMonths]
+            .reverse()
+            .find((month) =>
+              REPORT_ROWS.some(
+                (row) =>
+                  getReportMonthKey(row.date) === month &&
+                  reportRowIsInTerm(row, selectedTerm),
+              ),
+            ) || availableReportMonths[0];
+      }
+      let mem = null,
+        lastTk = -1,
+        lastRosterUpdate = null,
+        endingSession = false;
+      const S = {
+        get() { return mem; },
+        set(value) { mem = value; },
+      };
+      function readSharedSession() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return null;
+        const session = JSON.parse(saved);
+        if (
+          !session ||
+          typeof session.id !== "string" ||
+          typeof session.course !== "string" ||
+          !Number.isFinite(session.start) ||
+          !Number.isFinite(session.end) ||
+          !Number.isFinite(session.capacity) ||
+          !Number.isFinite(session.updatedAt) ||
+          !Array.isArray(session.checkins)
+        ) {
+          throw new Error("The browser-stored attendance session is invalid.");
+        }
+        return session;
+      }
+      function saveSharedSession(session) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      }
+      const fmt = (s) =>
+        String(Math.floor(s / 60)).padStart(2, "0") +
+        ":" +
+        String(s % 60).padStart(2, "0");
+      function getReportStudentNames(row, status) {
+        const start =
+          status === "present"
+            ? 0
+            : status === "late"
+              ? row.present
+              : row.present + row.late;
+        return REPORT_STUDENTS.slice(start, start + row[status]);
+      }
+      function renderReportRoster(row) {
+        return ["absent", "late", "present"]
+          .map((status) => {
+            const names = getReportStudentNames(row, status).sort((a, b) =>
+              a.localeCompare(b),
+            );
+            const label = `${status[0].toUpperCase()}${status.slice(1)}`;
+            const columns =
+              names.length < 10
+                ? 1
+                : names.length <= 20
+                  ? 2
+                  : names.length <= 30
+                    ? 3
+                    : names.length <= 40
+                      ? 4
+                      : 5;
+            return `<section class="student-status-group"><h4 class="student-status-heading student-status-${status}">${label}</h4><ul class="subject-student-list" style="--student-columns:${columns}" aria-label="${label} students">${names.map((name) => `<li class="student-status-${status}">${name}</li>`).join("")}</ul></section>`;
+          })
+          .join("");
+      }
+      function toggleReportRoster(index, button) {
+        const roster = document.getElementById(`reportRoster${index}`);
+        const isExpanded = button.getAttribute("aria-expanded") === "true";
+        roster.hidden = isExpanded;
+        button.setAttribute("aria-expanded", String(!isExpanded));
+        button.textContent = isExpanded ? "View students" : "Hide students";
+      }
+      function renderReportRows() {
+        const selectedTerm = REPORT_TERMS.find(
+          (term) => term.value === reportTerm,
+        );
+        const rows = REPORT_ROWS.map((row, index) => ({ row, index })).filter(
+          ({ row }) =>
+            reportRowIsInTerm(row, selectedTerm) &&
+            getReportMonthKey(row.date) === reportMonth,
+        );
+        if (!rows.length) {
+          const monthLabel = REPORT_MONTH_OPTIONS.find(
+            (month) => month.value === reportMonth,
+          ).label;
+          return `<tr class="report-empty-row"><td colspan="4">No attendance records for ${monthLabel}.</td></tr>`;
+        }
+        return rows
+          .map(
+            ({ row, index }) =>
+              `<tr><td>${row.date}</td><td>${row.course}</td><td>${row.enrolled}</td><td><button class="report-roster-button" type="button" aria-expanded="false" aria-controls="reportRoster${index}" onclick="toggleReportRoster(${index}, this)">View students</button></td></tr><tr class="report-roster-row" id="reportRoster${index}" hidden><td colspan="4"><div class="subject-student-columns" role="group" aria-label="${row.course} attendance roster">${renderReportRoster(row)}</div></td></tr>`,
+          )
+          .join("");
+      }
+      function changeReportTerm(value) {
+        const term = REPORT_TERMS.find((item) => item.value === value);
+        if (!term || term.disabled) return;
+        reportTerm = value;
+        const months = REPORT_MONTHS_BY_TERM[reportTerm].filter(
+          (month) =>
+            !REPORT_MONTH_OPTIONS.find((option) => option.value === month)
+              .disabled,
+        );
+        const currentMonth = getReportMonthKey(new Date());
+        if (months.includes(currentMonth)) {
+          reportMonth = currentMonth;
+        } else if (!months.includes(reportMonth)) {
+          reportMonth =
+            [...months]
+              .reverse()
+              .find((month) =>
+                REPORT_ROWS.some(
+                  (row) =>
+                    getReportMonthKey(row.date) === month &&
+                    reportRowIsInTerm(row, term),
+                ),
+              ) || months[0];
+        }
+        $("#reportMonth").innerHTML = renderReportMonthOptions();
+        $("#reportMonth").value = reportMonth;
+        $("#reportTableBody").innerHTML = renderReportRows();
+      }
+      function renderReportMonthOptions() {
+        return REPORT_MONTHS_BY_TERM[reportTerm]
+          .map((value) => {
+            const month = REPORT_MONTH_OPTIONS.find(
+              (option) => option.value === value,
+            );
+            return `<option value="${month.value}" ${month.disabled ? "disabled" : ""} ${month.value === reportMonth ? "selected" : ""}>${month.label}</option>`;
+          })
+          .join("");
+      }
+      function changeReportMonth(value) {
+        const month = REPORT_MONTH_OPTIONS.find(
+          (option) => option.value === value,
+        );
+        if (
+          !REPORT_MONTHS_BY_TERM[reportTerm].includes(value) ||
+          !month ||
+          month.disabled
+        )
+          return;
+        reportMonth = value;
+        $("#reportTableBody").innerHTML = renderReportRows();
+      }
+      function startSession() {
+        try {
+          const current = readSharedSession();
+          if (current && current.end > Date.now()) {
+            S.set(current);
+            lastTk = -1;
+            go("session");
+            return;
+          }
+          const start = Date.now();
+          const session = {
+            id: `${start.toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+            course: COURSE,
+            start,
+            end: start + LEN,
+            capacity: CAP,
+            updatedAt: start,
+            checkins: [],
+          };
+          saveSharedSession(session);
+          S.set(session);
+          lastTk = -1;
+          go("session");
+        } catch (error) {
+          modal(
+            `<h3>Could not start the browser-only session</h3><p class="sub">${esc(error.message)}</p><button class="btn full" onclick="closeModal()">Close</button>`,
+          );
+        }
+      }
+      function renderQr(session, token) {
+        const container = $("#qr");
+        if (!container) return;
+        if (!window.QRCode) {
+          container.textContent = "QR generator unavailable. Check the local qrcodejs file.";
+          return;
+        }
+        try {
+          const payload = {
+            type: "FLASH_ATTENDANCE",
+            sessionId: session.id,
+            course: session.course,
+            sessionStart: session.start,
+            token,
+            expiresAt: session.start + (token + 1) * TOKEN_MS,
+            mode: "BROWSER_ONLY",
+          };
+          container.replaceChildren();
+          new QRCode(container, {
+            text: JSON.stringify(payload),
+            width: 320,
+            height: 320,
+            colorDark: "#0f1533",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+        } catch (error) {
+          container.textContent = `QR unavailable: ${error.message}`;
+        }
+      }
+      const locationStatusClasses = {
+        Onsite: "ok",
+        "Near campus (Online)": "warn",
+        Online: "info",
+        "Location unavailable": "info",
+        "Location inconclusive": "info",
+      };
+      const rowHtml = (c, fresh) => {
+        const name = typeof c.name === "string" ? c.name : "Unknown student";
+        const locationStatus = Object.hasOwn(
+          locationStatusClasses,
+          c.locationStatus,
+        )
+          ? c.locationStatus
+          : "Location inconclusive";
+        const statusClass = Object.hasOwn(locationStatusClasses, locationStatus)
+          ? locationStatusClasses[locationStatus]
+          : "info";
+        const checkedAt = new Date(c.at);
+        const checkedAtText = Number.isNaN(checkedAt.getTime())
+          ? "Unknown time"
+          : checkedAt.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            });
+        return `<div class="ri${fresh ? " new" : ""}"><div class="av">${esc(name.charAt(0) || "?")}</div><div><b>${esc(name)}</b><small><span class="tag ${statusClass}">${esc(locationStatus)}</span></small><small>Checked in at ${checkedAtText}</small></div><i class="ph-fill ph-check-circle"></i></div>`;
+      };
+      function paintRoster(s, fresh) {
+        const l = $("#rlist");
+        if (!l) return;
+        const checkins = Array.isArray(s.checkins)
+          ? s.checkins.filter(
+              (checkin) =>
+                checkin &&
+                typeof checkin.name === "string" &&
+                Number.isFinite(checkin.at),
+            )
+          : [];
+        l.innerHTML = checkins.length
+          ? [...checkins]
+              .sort((a, b) => b.at - a.at)
+              .map((c, i) => rowHtml(c, fresh && !i))
+              .join("")
+          : `<div class="empty"><i class="ph ph-users"></i><p>Waiting for students to check in</p></div>`;
+        $("#cnt").textContent = checkins.length;
+        $("#cbar").style.width =
+          Math.min((checkins.length / CAP) * 100, 100) + "%";
+        lastRosterUpdate = s.updatedAt;
+      }
+      function paintTimer(s, left) {
+        const t = $("#timer");
+        if (!t) return;
+        const v = fmt(left).replace(":", "");
+        t.querySelectorAll(".dg").forEach((e, i) => (e.textContent = v[i]));
+        t.classList.toggle("low", left <= 300);
+        $("#tbar").style.width = (1 - left / (LEN / 1000)) * 100 + "%";
+        const elapsed = Date.now() - s.start;
+        const token = Math.floor(elapsed / TOKEN_MS);
+        if (token !== lastTk) {
+          lastTk = token;
+          renderQr(s, token);
+        }
+        $("#kbar").style.width =
+          (1 - (elapsed % TOKEN_MS) / TOKEN_MS) * 100 + "%";
+      }
+      function tick() {
+        if (role !== "faculty") return;
+        const s = S.get(),
+          nl = $("#navlive");
+        if (!s) {
+          if (nl) nl.hidden = true;
+          return;
+        }
+        const left = Math.max(0, Math.ceil((s.end - Date.now()) / 1000));
+        if (nl) {
+          nl.hidden = false;
+          nl.textContent = fmt(left);
+        }
+        if (view === "session") {
+          paintTimer(s, left);
+        }
+        if (left <= 0) endSession();
+      }
+      function refreshSession() {
+        if (role !== "faculty") return;
+        try {
+          const previous = S.get();
+          const stored = readSharedSession();
+          const next = stored && stored.end > Date.now() ? stored : null;
+          if (previous?.id !== next?.id) {
+            lastTk = -1;
+            lastRosterUpdate = null;
+          }
+          S.set(next);
+          const status = $("#session-status");
+          if (status) status.textContent = "";
+          if (!next && previous) {
+            if (view === "session") go("session");
+            else if (view === "home") go("home");
+            return;
+          }
+          if (next && view === "home" && previous?.id !== next.id) {
+            go("home");
+            return;
+          }
+          if (
+            next &&
+            view === "session" &&
+            next.updatedAt !== lastRosterUpdate
+          ) {
+            paintRoster(next, lastRosterUpdate !== null);
+          }
+        } catch (error) {
+          const status = $("#session-status");
+          if (status) status.textContent = `Browser-only roster unavailable: ${error.message}`;
+          else console.error("Could not read the browser-only attendance roster.", error);
+        }
+      }
+      setInterval(tick, 500);
+      setInterval(refreshSession, 500);
+      window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY || event.key === null) refreshSession();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          tick();
+          refreshSession();
+        }
+      });
+      function endSession() {
+        if (endingSession) return;
+        endingSession = true;
+        const ended = S.get();
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          const status = $("#session-status");
+          if (status) status.textContent = `Could not close the browser-only session: ${error.message}`;
+          else console.error("Could not close the browser-only session.", error);
+          endingSession = false;
+          return;
+        }
+        S.set(null);
+        lastTk = -1;
+        const nl = $("#navlive");
+        if (nl) nl.hidden = true;
+        const checkins = ended && Array.isArray(ended.checkins)
+          ? ended.checkins
+          : [];
+        const count = checkins.length;
+        const rate = ended && ended.capacity
+          ? Math.round((count / ended.capacity) * 100)
+          : 0;
+        modal(`<div style="display:grid;place-items:center;margin-bottom:14px"><span class="ico info" style="width:64px;height:64px;font-size:32px;border-radius:50%"><i class="ph ph-chart-bar"></i></span></div>
+<h3>Live Session Summary</h3><p class="sub">Session ended for ${esc(ended ? ended.course : COURSE)}</p>
+<div class="kv"><span>Check-ins</span><b>${count} / ${ended ? ended.capacity : CAP}</b></div>
+<div class="kv"><span>Attendance rate</span><b>${rate}%</b></div>
+<button class="btn full" style="margin-top:14px" onclick="closeModal();go('home')">Back to My Classes</button>`);
+        endingSession = false;
+      }
+      VIEWS.faculty = (v) => {
+        const s = S.get();
+        if (v === "home")
+          return (
+            head(
+              "My Classes",
+              "Start a browser-only session to open check-in for your class.",
+            ) +
+            `
+<h2 class="sec">Today</h2>
+<div class="panel slot next"><div class="t">08:00<small>to 09:30</small></div><div><h3>${COURSE}</h3><p>Room 304 &middot; 45 students enrolled</p></div>
+<button class="btn flash" onclick="startSession()"><i class="ph-bold ph-${s ? "broadcast" : "play"}"></i>${s ? "Resume session" : "Start session"}</button></div>
+<div class="panel slot later"><div class="t">14:00<small>to 15:30</small></div><div><h3>CS102 - Algorithms</h3><p>Room 305 &middot; 38 students enrolled</p></div><button class="btn" disabled>Upcoming</button></div>`
+          );
+        if (v === "session") {
+          if (!s)
+            return (
+              head("Live Session", "No session is running.") +
+              `<div class="panel center"><i class="ph ph-broadcast"></i><h3>No active session</h3><p>Start a class session from My Classes to generate the check-in QR.</p><button class="btn" onclick="go('home')">Go to My Classes</button></div>`
+            );
+          setTimeout(() => {
+            paintRoster(s);
+            tick();
+          }, 0);
+          return (
+            head(
+              "Live Session",
+              `${esc(s.course)} &middot; Room 304`,
+              '<span class="tag ok"><span class="pulse"></span>Live</span>',
+            ) +
+            `
+<div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
+<div class="top"><h2>Check-in is open</h2><span class="tag">Closes automatically</span></div>
+<div class="stagebody"><div><div class="timer" id="timer" role="timer" aria-label="Time remaining"><span class="dg">3</span><span class="dg">0</span><span class="colon">:</span><span class="dg">0</span><span class="dg">0</span></div>
+<p class="tnote">This browser-only session is shared across tabs in this browser.</p><div class="bar"><i id="tbar"></i></div></div>
+<div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
+<button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
+<aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Verify Campus Location — location status and check-in time appear here only. No backend or cross-device sync.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
+          );
+        }
+        if (v === "reports") {
+          return (
+            head(
+              "Class Reports",
+              "Past attendance for your classes. Names shown are demo data.",
+            ) +
+            `<div class="report-filters"><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
+          );
+        }
+      };
+
+      const account = FlashAuth.requireRole("professor");
+      if (account) boot({ name: account.name, role: "faculty" });
+    </script>
+    <script>
+      (function () {
+        var me = document.querySelector(".me");
+        if (!me) return;
+        me.setAttribute("role", "button");
+        me.setAttribute("tabindex", "0");
+        me.setAttribute("aria-haspopup", "true");
+        me.setAttribute("aria-expanded", "false");
+        var m = document.createElement("div");
+        m.className = "logout-menu";
+        m.innerHTML =
+          '<a href="index.html"><i class="ph ph-sign-out"></i>Log out</a>';
+        me.appendChild(m);
+        function t(o) {
+          var s = o === undefined ? !m.classList.contains("on") : o;
+          m.classList.toggle("on", s);
+          me.setAttribute("aria-expanded", s);
+        }
+        me.addEventListener("click", function (e) {
+          if (e.target.closest(".logout-menu")) return;
+          t();
+        });
+        me.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target.closest(".logout-menu")) return;
+            e.preventDefault();
+            t();
+          }
+          if (e.key === "Escape") t(false);
+        });
+        document.addEventListener("click", function (e) {
+          if (!me.contains(e.target)) t(false);
+        });
+      })();
+    </script>
+  </body>
+</html>
