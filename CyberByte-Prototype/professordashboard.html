@@ -122,24 +122,24 @@
         flex-direction: column;
         gap: 4px;
       }
-      .nav button {
+      .nav a {
         display: flex;
         align-items: center;
         gap: 12px;
         padding: 11px 12px;
-        border: 0;
         border-radius: 12px;
         background: none;
         color: #b9c2f5;
         font-weight: 500;
         text-align: left;
+        text-decoration: none;
         transition: background 0.15s;
       }
-      .nav button:hover {
+      .nav a:hover {
         background: rgba(255, 255, 255, 0.09);
         color: #fff;
       }
-      .nav button.on {
+      .nav a.on {
         background: #fff;
         color: var(--deep);
         font-weight: 600;
@@ -1235,7 +1235,7 @@
           padding-bottom: 22px;
           justify-content: center;
         }
-        .nav button {
+        .nav a {
           justify-content: center;
         }
         .me {
@@ -1410,22 +1410,31 @@
         $("#nav").innerHTML = ROLES[role].nav
           .map(
             ([id, l, ic]) =>
-              `<button data-v="${id}" onclick="go('${id}')"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</button>`,
+              `<a href="#${id}" data-v="${id}"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</a>`,
           )
           .join("");
-        go("home");
+        const initialView = location.hash.slice(1);
+        go(
+          ROLES[role].nav.some(([id]) => id === initialView)
+            ? initialView
+            : "home",
+        );
         if (window.tick) tick();
         void refreshSession();
       }
       function go(v) {
         view = v;
         document
-          .querySelectorAll("#nav button")
+          .querySelectorAll("#nav a")
           .forEach((b) => b.classList.toggle("on", b.dataset.v === v));
         $("#main").innerHTML = VIEWS[role](v);
         $("#main").scrollTop = 0;
         if (window.tick) tick();
       }
+      window.addEventListener("hashchange", () => {
+        const nextView = location.hash.slice(1);
+        if (ROLES[role]?.nav.some(([id]) => id === nextView)) go(nextView);
+      });
       function modal(h) {
         $("#modal").innerHTML = h;
         $("#scrim").classList.add("on");

@@ -116,24 +116,24 @@
         flex-direction: column;
         gap: 4px;
       }
-      .nav button {
+      .nav a {
         display: flex;
         align-items: center;
         gap: 12px;
         padding: 11px 12px;
-        border: 0;
         border-radius: 12px;
         background: none;
         color: #b9c2f5;
         font-weight: 500;
         text-align: left;
+        text-decoration: none;
         transition: background 0.15s;
       }
-      .nav button:hover {
+      .nav a:hover {
         background: rgba(255, 255, 255, 0.09);
         color: #fff;
       }
-      .nav button.on {
+      .nav a.on {
         background: #fff;
         color: var(--deep);
         font-weight: 600;
@@ -517,7 +517,7 @@
           padding-bottom: 22px;
           justify-content: center;
         }
-        .nav button {
+        .nav a {
           justify-content: center;
         }
         .me {
@@ -674,19 +674,24 @@
         $("#uav").textContent = USER.name.charAt(0);
         $("#nav").innerHTML = NAV.map(
           ([id, l, ic]) =>
-            `<button data-v="${id}" onclick="go('${id}')"><i class="ph ${ic}"></i><span>${l}</span></button>`,
+            `<a href="#${id}" data-v="${id}"><i class="ph ${ic}"></i><span>${l}</span></a>`,
         ).join("");
-        go("home");
+        const initialView = location.hash.slice(1);
+        go(NAV.some(([id]) => id === initialView) ? initialView : "home");
       }
       function go(v) {
         view = v;
         stopCamera();
         document
-          .querySelectorAll("#nav button")
+          .querySelectorAll("#nav a")
           .forEach((b) => b.classList.toggle("on", b.dataset.v === v));
         $("#main").innerHTML = render(v);
         $("#main").scrollTop = 0;
       }
+      window.addEventListener("hashchange", () => {
+        const nextView = location.hash.slice(1);
+        if (NAV.some(([id]) => id === nextView)) go(nextView);
+      });
       function render(v) {
         if (v === "home")
           return (
