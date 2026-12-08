@@ -203,22 +203,115 @@ export async function closeClassSession(sessionId, autoMode = 'QR') {
 
 // 6. Director Executive Portal KPI summary
 export async function getDirectorOverviewStats() {
-  const [{ data: logs, error: logsErr }, { count: activeSessions, error: sessErr }] = await Promise.all([
-    supabase.from('attendance_logs').select('status'),
-    supabase.from('class_sessions').select('*', { count: 'exact', head: true }).eq('is_active', true)
-  ]);
+  const [logsResult, sessionsResult, enrollmentsResult, coursesResult, studentsResult] =
+    await Promise.all([
+      supabase
+        .from('attendance_logs')
+        .select('attendance_id, session_id, student_id, status, scanned_at'),
+      supabase
+        .from('class_sessions')
+        .select('session_id, course_id, started_at, is_active'),
+      supabase.from('course_enrollments').select('course_id, student_id'),
+      supabase
+        .from('courses')
+        .select('course_id, course_code, course_name, strand'),
+      supabase.from('shs_students').select('student_id, strand'),
+    ]);
 
-  if (logsErr || sessErr) {
-    console.error('Director stats error:', { logsErr, sessErr });
+  const errors = [
+    logsResult.error,
+    sessionsResult.error,
+    enrollmentsResult.error,
+    coursesResult.error,
+    studentsResult.error,
+  ].filter(Boolean);
+  if (errors.length) {
+    console.error('Director stats error:', errors);
   }
 
-  const total = logs?.length || 0;
-  const presentOrLate = logs?.filter(l => l.status === 'Present' || l.status === 'Late').length || 0;
-  const late = logs?.filter(l => l.status === 'Late').length || 0;
+  const logs = logsResult.data || [];
+  const sessions = sessionsResult.data || [];
+  const enrollments = enrollmentsResult.data || [];
+  const courses = coursesResult.data || [];
+  const students = studentsResult.data || [];
+  const rows = buildDirectorAttendanceRows({ logs, sessions, enrollments, courses, students });
+  const enrolled = rows.reduce((sum, row) => sum + row.enrolled, 0);
+  const attended = rows.reduce((sum, row) => sum + row.present + row.late, 0);
+  const late = rows.reduce((sum, row) => sum + row.late, 0);
+  const studentIds = new Set(enrollments.map((row) => row.student_id).filter(Boolean));
+  const studentTotals = new Map();
+
+  rows.forEach((row) => {
+    row.studentIds.forEach((studentId) => {
+      const current = studentTotals.get(studentId) || { attended: 0, enrolled: 0 };
+      current.enrolled += 1;
+      if (row.presentStudentIds.has(studentId) || row.lateStudentIds.has(studentId)) {
+        current.attended += 1;
+      }
+      studentTotals.set(studentId, current);
+    });
+  });
+
+  const atRiskStudents = [...studentTotals.entries()].filter(([, total]) =>
+    total.enrolled > 0 && total.attended / total.enrolled < 0.8,
+  ).length;
 
   return {
-    overallAttendanceRate: total ? ((presentOrLate / total) * 100).toFixed(1) : '0.0',
-    tardinessRate: total ? ((late / total) * 100).toFixed(1) : '0.0',
-    activeSessions: activeSessions || 0
+    overallAttendanceRate: enrolled ? ((attended / enrolled) * 100).toFixed(1) : null,
+    tardinessRate: enrolled ? ((late / enrolled) * 100).toFixed(1) : null,
+    totalStudents: studentIds.size,
+    atRiskStudents,
+    activeSessions: sessions.filter((session) => session.is_active).length,
+    rows: rows.map(({ studentIds: _studentIds, presentStudentIds: _present, lateStudentIds: _late, ...row }) => row),
   };
+}
+
+function buildDirectorAttendanceRows({ logs, sessions, enrollments, courses, students }) {
+  const coursesById = new Map(courses.map((course) => [course.course_id, course]));
+  const enrollmentsByCourse = new Map();
+  enrollments.forEach((enrollment) => {
+    const list = enrollmentsByCourse.get(enrollment.course_id) || [];
+    list.push(enrollment.student_id);
+    enrollmentsByCourse.set(enrollment.course_id, list);
+  });
+  const studentsById = new Map(students.map((student) => [student.student_id, student]));
+  const logsBySession = new Map();
+  logs.forEach((log) => {
+    const list = logsBySession.get(log.session_id) || [];
+    list.push(log);
+    logsBySession.set(log.session_id, list);
+  });
+
+  return sessions
+    .map((session) => {
+      const course = coursesById.get(session.course_id) || {};
+      const studentIds = enrollmentsByCourse.get(session.course_id) || [];
+      const sessionLogs = logsBySession.get(session.session_id) || [];
+      const presentStudentIds = new Set(
+        sessionLogs.filter((log) => log.status === 'Present').map((log) => log.student_id),
+      );
+      const lateStudentIds = new Set(
+        sessionLogs.filter((log) => log.status === 'Late').map((log) => log.student_id),
+      );
+      const absentCount = session.is_active
+        ? sessionLogs.filter((log) => log.status === 'Absent').length
+        : Math.max(studentIds.length - presentStudentIds.size - lateStudentIds.size, 0);
+      const strand = course.strand || studentIds.map((id) => studentsById.get(id)?.strand).find(Boolean) || '';
+      return {
+        date: (session.started_at || '').slice(0, 10),
+        course: course.course_code && course.course_name
+          ? `${course.course_code} - ${course.course_name}`
+          : course.course_name || course.course_code || session.course_id || 'Unknown course',
+        strand,
+        enrolled: studentIds.length,
+        present: presentStudentIds.size,
+        late: lateStudentIds.size,
+        absent: absentCount,
+        studentIds,
+        presentStudentIds,
+        lateStudentIds,
+      };
+    })
+    .filter((row) => row.date)
+    .sort((a, b) => a.date.localeCompare(b.date));
 }

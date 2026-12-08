@@ -1470,10 +1470,13 @@
       <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="resources/js/attendance-data.js"></script>
     <script>
       const $ = (s) => document.querySelector(s),
         VIEWS = {};
+      let DIRECTOR_GRAPH_ROWS = [];
+      const DIRECTOR_GRAPH_TERMS = [
+        { value: "none", label: "No attendance data", start: new Date(0), end: null },
+      ];
       const esc = (s) =>
         String(s).replace(
           /[&<>"']/g,
@@ -1578,6 +1581,29 @@
         if (role === "director" && v === "insights") renderDirectorInsights();
         if (window.tick) tick();
       }
+
+      async function loadDirectorData() {
+        const loadFn = window.FlashBackend?.getDirectorOverviewStats;
+        if (typeof loadFn !== "function") return;
+        try {
+          const stats = await loadFn();
+          DIRECTOR_GRAPH_ROWS = Array.isArray(stats?.rows) ? stats.rows : [];
+          const values = {
+            "overall-attendance": stats?.overallAttendanceRate ? `${stats.overallAttendanceRate}%` : "--",
+            "tardiness-rate": stats?.tardinessRate ? `${stats.tardinessRate}%` : "--",
+            "total-students": stats?.totalStudents ?? "--",
+            "at-risk-students": stats?.atRiskStudents ?? "--",
+            "active-sessions": stats?.activeSessions ?? "--",
+          };
+          Object.entries(values).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+          });
+          if (view === "home") renderDirectorChart();
+        } catch (error) {
+          console.error("Could not load director data:", error);
+        }
+      }
       function modal(h) {
         $("#modal").innerHTML = h;
         $("#scrim").classList.add("on");
@@ -1632,7 +1658,7 @@
           .filter((snapshot) => snapshot.slotKey < slotKey)
           .sort((a, b) => a.slotKey.localeCompare(b.slotKey));
         const previous = previousUpdates[previousUpdates.length - 1];
-        const rows = FLASH_ATTENDANCE_DATA.rows.filter(
+        const rows = DIRECTOR_GRAPH_ROWS.filter(
           (row) => new Date(row.date) <= snapshotDate,
         );
         const enrolled = rows.reduce((sum, row) => sum + row.enrolled, 0);
@@ -1788,7 +1814,7 @@
       }
 
       function openDirectorReportDialog() {
-        const dates = FLASH_ATTENDANCE_DATA.rows
+        const dates = DIRECTOR_GRAPH_ROWS
           .map((row) => new Date(row.date))
           .sort((a, b) => a - b);
         const startDate = dates.length ? dateInputValue(dates[0]) : "";
@@ -1806,8 +1832,9 @@
       }
 
       let directorChartMode = "weekly";
-      let directorTerm = "term2";
+      let directorTerm = "none";
       let directorMonth = "all";
+      let directorStrand = "all";
       let directorChartPoints = [];
       let directorChartTitle = "";
 
@@ -1826,15 +1853,22 @@
         renderDirectorChart();
       }
 
+      function setDirectorStrand(strand) {
+        directorStrand = strand;
+        renderDirectorChart();
+      }
+
       function renderDirectorChart() {
         const chart = document.querySelector("#director-chart");
         if (!chart) return;
 
-        const terms = FLASH_ATTENDANCE_DATA.terms.filter(
-          (term) => !term.disabled,
-        );
+        const terms = DIRECTOR_GRAPH_TERMS;
         const selectedTerm = terms.find((term) => term.value === directorTerm);
-        const allRows = FLASH_ATTENDANCE_DATA.rows;
+        const allRows = DIRECTOR_GRAPH_ROWS.filter((row) => {
+          if (directorStrand === "all") return true;
+          const strand = String(row.strand || row.track || row.program || "").trim().toUpperCase();
+          return strand === directorStrand;
+        });
         const selectedRows = allRows.filter((row) => {
           const date = new Date(row.date);
           return (
@@ -1967,10 +2001,11 @@
           });
         }
         const peak = Math.max(...points.map((point) => point.value), 0);
+        const strandLabel = directorStrand === "all" ? "All strands" : directorStrand;
         const title =
           directorChartMode === "term"
-            ? "Attendance per term"
-            : `${directorChartMode[0].toUpperCase()}${directorChartMode.slice(1)} attendance - ${selectedTerm.label}`;
+            ? `Attendance per term - ${strandLabel}`
+            : `${directorChartMode[0].toUpperCase()}${directorChartMode.slice(1)} attendance - ${strandLabel}`;
         directorChartPoints = points.map((point) => ({
           label: point.label,
           monthLabel: point.monthLabel,
@@ -1994,9 +2029,9 @@
         );
         const totalLate = allRows.reduce((sum, row) => sum + row.late, 0);
         document.querySelector("#overall-attendance").textContent =
-          `${((totalAttended / totalEnrolled) * 100).toFixed(1)}%`;
+          totalEnrolled ? `${((totalAttended / totalEnrolled) * 100).toFixed(1)}%` : "--";
         document.querySelector("#tardiness-rate").textContent =
-          `${((totalLate / totalEnrolled) * 100).toFixed(1)}%`;
+          totalEnrolled ? `${((totalLate / totalEnrolled) * 100).toFixed(1)}%` : "--";
 
         const content = chart.querySelector("#director-chart-content");
         if (!points.length) {
@@ -2044,9 +2079,7 @@
       }
 
       function buildDirectorReportChart(rows, mode) {
-        const terms = FLASH_ATTENDANCE_DATA.terms.filter(
-          (term) => !term.disabled,
-        );
+        const terms = DIRECTOR_GRAPH_TERMS;
         const groups = new Map();
         const addRow = (key, label, sortKey, row, monthInfo = {}) => {
           const group = groups.get(key) || {
@@ -2153,7 +2186,7 @@
         )?.value;
         if (!reportMode) return;
         const chartMode = reportMode === "custom" ? "daily" : reportMode;
-        const allRows = FLASH_ATTENDANCE_DATA.rows;
+        const allRows = DIRECTOR_GRAPH_ROWS;
         const parseDate = (value) => {
           const [year, month, day] = value.split("-").map(Number);
           return new Date(year, month - 1, day);
@@ -2373,14 +2406,14 @@
             head(
               "Executive Portal",
               "Attendance summarized from SHS professor class reports",
-              `<select class="pick" id="director-term" aria-label="Academic term" onchange="setDirectorTerm(this.value)">${FLASH_ATTENDANCE_DATA.terms.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === directorTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select>`,
+              `<select class="pick" id="director-term" aria-label="Attendance data status" onchange="setDirectorTerm(this.value)">${DIRECTOR_GRAPH_TERMS.map((term) => `<option value="${term.value}" selected>${term.label}</option>`).join("")}</select><select class="pick" id="director-strand" aria-label="Strand" onchange="setDirectorStrand(this.value)"><option value="all" selected>All strands</option><option value="STEM">STEM</option><option value="ABM">ABM</option><option value="HUMSS">HUMSS</option></select>`,
             ) +
             `
 <section class="panel ledger"><div><small>Overall attendance</small><b id="overall-attendance">--</b><span>Weighted from professor class reports</span></div>
-<div><small>Total students</small><b style="color:var(--ultra)">1,000</b><span>Enrolled across SHS</span></div>
+<div><small>Total students</small><b id="total-students" style="color:var(--ultra)">--</b><span>Enrolled across SHS</span></div>
 <div><small>Tardiness rate</small><b id="tardiness-rate" style="color:var(--warn)">--</b><span>Late check-ins as share of enrollment</span></div>
-<div><small>At-risk students</small><b style="color:var(--bad)">124</b><span>Nearing absence threshold</span></div>
-<div><small>Active sessions</small><b style="color:var(--ultra)">12</b><span><span class="pulse" style="color:var(--ok)"></span>Classes ongoing now</span></div></section>
+<div><small>At-risk students</small><b id="at-risk-students" style="color:var(--bad)">--</b><span>Nearing absence threshold</span></div>
+<div><small>Active sessions</small><b id="active-sessions" style="color:var(--ultra)">--</b><span><span class="pulse" style="color:var(--ok)"></span>Classes ongoing now</span></div></section>
 <section class="panel pad" id="director-chart"><div class="chart-toolbar"><div class="chart-heading"><h2 class="sec" id="director-chart-title">Weekly attendance</h2><div class="weekly-month-control" id="weekly-month-control" hidden><label for="weekly-month">Month</label><select class="pick" id="weekly-month" aria-label="Weekly attendance month" onchange="setDirectorMonth(this.value)"><option value="all">All months</option></select></div></div><div class="chart-modes" role="group" aria-label="Attendance chart period"><button class="chart-mode" type="button" data-chart-mode="daily" aria-pressed="false" onclick="setDirectorChartMode('daily')">Daily</button><button class="chart-mode" type="button" data-chart-mode="weekly" aria-pressed="true" onclick="setDirectorChartMode('weekly')">Weekly</button><button class="chart-mode" type="button" data-chart-mode="monthly" aria-pressed="false" onclick="setDirectorChartMode('monthly')">Monthly</button><button class="chart-mode" type="button" data-chart-mode="term" aria-pressed="false" onclick="setDirectorChartMode('term')">Per term</button></div></div><div id="director-chart-content" aria-live="polite"></div></section>`
           );
         }
@@ -2443,8 +2476,10 @@
 
     <script type="module">
       import { supabase } from "./resources/js/supabase.js";
+      import { getDirectorOverviewStats } from "./resources/js/attendance-service.js";
 
-      console.log("Supabase connected!");
+      window.FlashBackend = { supabase, getDirectorOverviewStats };
+      void loadDirectorData();
     </script>
   </body>
 </html>
