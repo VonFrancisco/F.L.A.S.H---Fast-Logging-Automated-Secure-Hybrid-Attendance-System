@@ -1984,7 +1984,7 @@
             : DEFAULT_COURSE;
 
           const current = readSharedSession();
-          if (current && current.end > Date.now()) {
+          if (current?.dbSessionId && current.end > Date.now()) {
             S.set(current);
             lastTk = -1;
             go("session");
@@ -2009,6 +2009,7 @@
             dbSession = res?.session || null;
           }
 
+          if (!dbSession?.session_id) throw new Error("Could not publish a live class session to the database. Refresh My Classes and try again.");
           showFacultySession(targetCourse, label, durationMinutes, dbSession);
         } catch (error) {
           modal(
