@@ -712,10 +712,10 @@
           .forEach((el) => (el.textContent = todayLabel()));
         if (currentView === "classes") {
           renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
-          updateStudentSessionTimer();
         } else if (currentView === "checkin" && checkinMode === "phone") {
           renderScanTabQr();
         }
+        updateStudentSessionTimer();
       }, 1000);
 
       window.addEventListener("storage", (e) => {
@@ -1764,7 +1764,7 @@
             : "";
 
           const sessionBanner = activeSession
-            ? `<div class="note info"><b>Active Session: ${esc(activeSession.course)}</b><span>Use <b>Scan QR (Phone)</b> to view/scan session QR on phone, or <b>Physical ID QR</b> on PC to open the camera and auto-record once a QR code is detected on your ID back (any QR accepted for now).</span></div>`
+            ? `<div class="note info"><b>Active Session: ${esc(activeSession.course)}</b><span style="font-weight:600;color:var(--ultra)">Time left: <span id="student-session-timer" aria-live="polite">${formatStudentSessionTime((activeSession.end - Date.now()) / 1000)}</span></span><span>Use <b>Scan QR (Phone)</b> to view/scan session QR on phone, or <b>Physical ID QR</b> on PC to open the camera and auto-record once a QR code is detected on your ID back (any QR accepted for now).</span></div>`
             : `<div class="note bad"><b>No Active Session</b><span>Wait for your professor to start the class session first.</span></div>`;
 
           const stageHtml =
