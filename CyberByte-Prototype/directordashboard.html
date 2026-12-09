@@ -26,6 +26,8 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
+    <link rel="stylesheet" href="resources/formal-reports.css" />
+    <link rel="stylesheet" href="resources/iris.css" />
     <style>
       :root {
         --ultra: #2a3fff;
@@ -1511,7 +1513,7 @@
           title: "SHS Director",
           nav: [
             ["home", "Executive Portal", "ph-chart-pie-slice"],
-            ["insights", "AI Insights", "ph-brain"],
+            ["insights", "I.R.I.S.", "ph-sparkle"],
             ["reports", "Export Reports", "ph-export"],
           ],
         },
@@ -1578,7 +1580,10 @@
         $("#main").innerHTML = VIEWS[role](v);
         $("#main").scrollTop = 0;
         if (role === "director" && v === "home") renderDirectorChart();
-        if (role === "director" && v === "insights") renderDirectorInsights();
+        if (role === "director" && v === "insights") {
+          renderDirectorInsights();
+          window.FlashIris?.mount(document.getElementById("iris"));
+        }
         if (window.tick) tick();
       }
 
@@ -2515,10 +2520,46 @@
         if (v === "insights")
           return (
             head(
-              "AI Insights",
-              "Attendance patterns from scheduled insight snapshots.",
+              "I.R.I.S.",
+              "Intelligent Reporting and Insight System",
             ) +
-            `<p class="insight-source">Prototype insights use attendance records; scheduled snapshots are saved in this browser.</p><div class="insight-toolbar"><button class="btn ghost" type="button" onclick="showCurrentDirectorInsights()">Today</button><div class="insight-date-nav"><button class="btn ghost insight-date-step" type="button" aria-label="Previous day" title="Previous day" onclick="shiftDirectorInsightDate(-1)"><i class="ph ph-caret-left"></i></button><label class="insight-date">View date<input id="director-insight-date" type="date" onchange="setDirectorInsightDate(this.value)"></label><button class="btn ghost insight-date-step" id="director-insight-next" type="button" aria-label="Next day" title="Next day" onclick="shiftDirectorInsightDate(1)"><i class="ph ph-caret-right"></i></button></div></div><div id="director-insight-content" aria-live="polite"></div>`
+            `<section id="iris" class="panel iris" aria-labelledby="iris-summary-title">
+              <div class="iris-heading">
+                <div class="iris-title">
+                  <i class="ph-duotone ph-sparkle iris-icon" aria-hidden="true"></i>
+                  <div><h2 id="iris-summary-title">Executive summary</h2>
+                    <p>Review trends, recurring concerns, and recommended follow-up.</p></div>
+                </div>
+                <label class="iris-field">Reporting through
+                  <input type="date" data-iris-date required>
+                </label>
+              </div>
+              <div class="iris-toolbar">
+                <button class="btn" type="button" data-iris-generate>Generate Insights</button>
+                <p data-iris-timestamp></p>
+              </div>
+              <p class="iris-status" data-iris-summary-status role="status"></p>
+              <div class="iris-result" data-iris-summary aria-live="polite">Generate a summary of recorded attendance.</div>
+              <section class="iris-ask" aria-labelledby="iris-ask-title">
+                <h3 id="iris-ask-title">Ask I.R.I.S.</h3>
+                <form data-iris-ask>
+                  <label class="iris-field" for="iris-question">Attendance question</label>
+                  <div class="iris-question-row">
+                    <input id="iris-question" name="question" type="text" maxlength="300" required autocomplete="off"
+                      aria-describedby="iris-question-help" placeholder="Which sections have recurring absences?">
+                    <button class="btn" type="submit">Ask I.R.I.S.</button>
+                  </div>
+                  <p id="iris-question-help">Ask about aggregate attendance. Use the reporting date to look back.</p>
+                </form>
+                <p class="iris-status" data-iris-ask-status role="status"></p>
+                <div class="iris-result" data-iris-answer aria-live="polite" hidden></div>
+              </section>
+            </section>
+            <section class="panel pad" aria-labelledby="scheduled-insight-title">
+              <h2 id="scheduled-insight-title">Scheduled snapshots</h2>
+              <p class="insight-source">Scheduled snapshots are saved in this browser.</p>
+              <div class="insight-toolbar"><button class="btn ghost" type="button" onclick="showCurrentDirectorInsights()">Today</button><div class="insight-date-nav"><button class="btn ghost insight-date-step" type="button" aria-label="Previous day" title="Previous day" onclick="shiftDirectorInsightDate(-1)"><i class="ph ph-caret-left"></i></button><label class="insight-date">View date<input id="director-insight-date" type="date" onchange="setDirectorInsightDate(this.value)"></label><button class="btn ghost insight-date-step" id="director-insight-next" type="button" aria-label="Next day" title="Next day" onclick="shiftDirectorInsightDate(1)"><i class="ph ph-caret-right"></i></button></div></div><div id="director-insight-content" aria-live="polite"></div>
+            </section>`
           );
         if (v === "reports")
           return (
@@ -2576,5 +2617,7 @@
       window.FlashBackend = { supabase, getDirectorOverviewStats };
       void loadDirectorData();
     </script>
-  <script src="resources/js/formal-reports.js"></script></body>
+  <script src="resources/js/formal-reports.js"></script>
+  <script src="resources/js/iris.js"></script>
+  </body>
 </html>

@@ -1,0 +1,4 @@
+project_id = "flash-iris"
+
+[functions.iris]
+verify_jwt = true
