@@ -981,7 +981,7 @@
         background: #fde4e7;
       }
     </style>
-    <script src="resources/node_modules/qrcodejs/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
   </head>
@@ -2010,6 +2010,7 @@
           }
 
           if (!dbSession?.session_id) throw new Error("Could not publish a live class session to the database. Refresh My Classes and try again.");
+          closeModal();
           showFacultySession(targetCourse, label, durationMinutes, dbSession);
         } catch (error) {
           modal(
@@ -2067,7 +2068,7 @@
         if (!container) return;
         if (!window.QRCode) {
           container.textContent =
-            "QR generator unavailable. Check the local qrcodejs file.";
+            "QR generator unavailable. Refresh and check your connection.";
           return;
         }
         try {
@@ -2162,7 +2163,7 @@
         $("#tbar").style.width = (1 - left / sessionLength) * 100 + "%";
         const elapsed = Date.now() - s.start;
         const token = Math.floor(elapsed / TOKEN_MS);
-        if (token !== lastTk) {
+        if (token !== lastTk || !$("#qr").hasChildNodes()) {
           lastTk = token;
           renderQr(s, token);
         }
@@ -2391,8 +2392,8 @@
             `<div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
 <div class="top"><h2>Check-in is open</h2><span class="tag">Closes automatically</span></div>
 <div class="stagebody"><div><div class="timer" id="timer" role="timer" aria-label="Time remaining"><span class="dg">3</span><span class="dg">0</span><span class="colon">:</span><span class="dg">0</span><span class="dg">0</span></div>
-<p class="tnote">Session timer and rotating check-in QR code.</p><div class="bar"><i id="tbar"></i></div></div>
-<div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
+<p class="tnote">Scan the session QR to check in.</p><div class="bar"><i id="tbar"></i></div></div>
+<div class="ticket"><div id="qr"></div><small>Valid until the session ends</small><div class="bar"><i id="kbar"></i></div></div></div>
 <button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
 <aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Attendance check-ins appear here when recorded.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
           );

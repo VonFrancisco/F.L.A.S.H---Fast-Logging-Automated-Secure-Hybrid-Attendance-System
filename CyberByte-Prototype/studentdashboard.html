@@ -612,7 +612,7 @@
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   </head>
   <body>
     <div class="app" id="app">
@@ -678,6 +678,7 @@
       let dbAttendanceRecords = [];
       let loadingRecords = false;
       let recordsError = "";
+      let cameraGeneration = 0;
       let idCamStream = null;
       let idScanInterval = null;
       let idScanCanvas = null;
@@ -884,6 +885,7 @@
       }
 
       function stopPhysicalIdCamera() {
+        cameraGeneration++;
         if (idScanInterval) {
           clearInterval(idScanInterval);
           idScanInterval = null;
@@ -964,8 +966,8 @@
           return true;
         }
 
-        const qrHash = await resolveTargetQrHash(cleaned, sb);
-        if (!qrHash) {
+        const qrHash = methodLabel === "Phone QR" ? extractQrHashFromScannedText(cleaned) : await resolveTargetQrHash(cleaned, sb);
+        if (!qrHash || !qrHash.startsWith("FLASH-")) {
           checkinFeedback = {
             type: "bad",
             title: "Invalid QR Code",
@@ -1083,35 +1085,43 @@
       // Opens PC camera in Physical ID QR mode and auto-records once a QR is detected
       async function startPhysicalIdQrCamera() {
         stopPhysicalIdCamera();
+        const generation = cameraGeneration;
+        const phone = checkinMode === "phone";
         const videoEl = $("#idCamVideo");
         const statusEl = $("#idCamStatus");
 
         if (!navigator.mediaDevices?.getUserMedia || !videoEl) {
           if (statusEl) {
-            statusEl.textContent = "Camera is not available on this device.";
+            statusEl.textContent = "Camera unavailable. Open the dashboard over HTTPS in your phone browser.";
           }
           return;
         }
 
         try {
-          idCamStream = await navigator.mediaDevices.getUserMedia({
+          const stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } },
             audio: false,
           });
-          videoEl.srcObject = idCamStream;
+          if (generation !== cameraGeneration || !videoEl.isConnected) { stream.getTracks().forEach(track => track.stop()); return; }
+          idCamStream = stream;
+          videoEl.srcObject = stream;
           await videoEl.play();
+          if (generation !== cameraGeneration) return;
           idScanLocked = false;
 
           if (statusEl) {
             statusEl.textContent =
-              "PC Camera active: hold the QR code at the back of your physical ID in front of the camera (any QR accepted for now).";
+              phone ? "Point the camera at the professor’s session QR." : "Point the camera at your physical ID.";
           }
 
           idScanInterval = setInterval(async () => {
-            if (idScanLocked || checkinMode !== "id_qr" || currentView !== "checkin") {
+            if (idScanLocked || generation !== cameraGeneration || currentView !== "checkin") {
               return;
             }
+            idScanLocked = true;
+            try {
             const qrData = await detectQrFromVideoFrame(videoEl);
+            if (generation !== cameraGeneration) return;
             if (!qrData) return;
 
             idScanLocked = true;
@@ -1120,8 +1130,9 @@
             }
             const recorded = await validateAndRecordQr(
               qrData,
-              `Physical ID QR (${qrData})`,
+              phone ? "Phone QR" : "Physical ID QR",
             );
+            if (generation !== cameraGeneration) return;
             stopPhysicalIdCamera();
 
             if (recorded) {
@@ -1129,13 +1140,19 @@
             } else {
               idScanLocked = false;
             }
+            } catch (error) {
+              statusEl.textContent = "Scan failed: " + error.message;
+            } finally { if (generation === cameraGeneration) idScanLocked = false; }
           }, 300);
         } catch (err) {
           if (statusEl) {
+            if (generation === cameraGeneration) stopPhysicalIdCamera();
             statusEl.textContent = `Unable to open camera: ${err?.message || "Permission denied or no camera found."}`;
           }
         }
       }
+
+      window.addEventListener("pagehide", stopPhysicalIdCamera);
 
       function readCheckinHistory() {
         try {
@@ -1749,8 +1766,8 @@
               `
               : `
                 <div class="qr-stage">
-                  <div class="qr-box" id="scanTabQrBox"></div>
-                  <small style="color:var(--muted)">Scan this active session QR code with your phone to record attendance.</small>
+                  <video id="idCamVideo" playsinline muted style="width:100%;max-width:440px"></video><button type="button" class="btn flash" onclick="startPhysicalIdQrCamera()">Open camera</button>
+                  <small id="idCamStatus" role="status">Open the camera and scan the QR on your professor’s dashboard.</small>
                 </div>
               `;
 
