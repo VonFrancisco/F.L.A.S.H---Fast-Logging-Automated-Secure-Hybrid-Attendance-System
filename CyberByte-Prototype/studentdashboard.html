@@ -712,6 +712,7 @@
           .forEach((el) => (el.textContent = todayLabel()));
         if (currentView === "classes") {
           renderQrIntoElement($("#studentSessionQrBox"), getSessionQrPayload());
+          updateStudentSessionTimer();
         } else if (currentView === "checkin" && checkinMode === "phone") {
           renderScanTabQr();
         }
@@ -786,6 +787,25 @@
           tick,
           expiresAt: (tick + 1) * 30000,
         });
+      }
+
+      function formatStudentSessionTime(seconds) {
+        const safeSeconds = Math.max(0, Math.ceil(Number(seconds) || 0));
+        const minutes = Math.floor(safeSeconds / 60);
+        const remainingSeconds = safeSeconds % 60;
+        return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+      }
+
+      function updateStudentSessionTimer() {
+        const timer = $("#student-session-timer");
+        if (!timer) return;
+        const session = readSharedSession();
+        if (!session || !Number.isFinite(session.end)) {
+          timer.textContent = "Session ended";
+          return;
+        }
+        const remaining = Math.max(0, Math.ceil((session.end - Date.now()) / 1000));
+        timer.textContent = remaining > 0 ? formatStudentSessionTime(remaining) : "Session ended";
       }
 
       function drawQrFallbackSvg(targetEl, text) {
@@ -1344,6 +1364,7 @@
             <div>
               <span class="tag ok" style="margin-bottom:8px">Active Session QR</span>
               <h3>${esc(activeSession.course)}</h3>
+              <p style="margin:8px 0 0;font-weight:600;color:var(--ultra)">Time left: <span id="student-session-timer" aria-live="polite">${formatStudentSessionTime((activeSession.end - Date.now()) / 1000)}</span></p>
               <p style="margin:6px 0 0;color:var(--muted);font-size:14px">
                 Scan this session QR code on your phone, or open <b>Scan QR</b> and switch to <b>Physical ID QR</b> on PC to scan your ID back QR with camera.
               </p>
