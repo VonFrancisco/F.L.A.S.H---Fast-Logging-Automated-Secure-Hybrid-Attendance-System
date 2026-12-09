@@ -784,6 +784,8 @@
         display: grid;
       }
       .modal {
+        max-height: 90dvh;
+        overflow-y: auto;
         background: #fff;
         border-radius: 26px;
         max-width: 500px;
@@ -1055,6 +1057,14 @@
       // Live Supabase state for classes & seeded students
       let facultyProfile = null;
       let dbCourses = [];
+      let archivedCourses = [];
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function courseSchedule(course) {
+        if (!course.meeting_time) return "No schedule set";
+        return (course.meeting_days || []).map(day => weekdays[day]).join(", ") +
+          " · " + course.meeting_time.slice(0, 5) + " PHT" +
+          (course.auto_start ? " · Auto-start: " + course.session_minutes + " min" : "");
+      }
       let enrollmentsByCourse = {};
       let seededStudents = [];
       let activeCourseId = null;
@@ -1108,11 +1118,12 @@
           facultyProfile = prof;
 
           const facultyId = prof?.user_id || user?.id || null;
+          if (!facultyId) throw new Error("Faculty profile unavailable.");
 
           let coursesQuery = sb
             .from("courses")
             .select(
-              "course_id, course_code, course_name, grade_level, strand, faculty_id",
+              "*",
             )
             .order("course_code", { ascending: true });
           if (facultyId) {
@@ -1120,7 +1131,8 @@
           }
           const { data: coursesData, error: cErr } = await coursesQuery;
           if (cErr) throw cErr;
-          dbCourses = Array.isArray(coursesData) ? coursesData : [];
+          archivedCourses = coursesData.filter(course => course.archived);
+          dbCourses = coursesData.filter(course => !course.archived);
 
           const courseIds = dbCourses.map((c) => c.course_id).filter(Boolean);
           enrollmentsByCourse = {};
@@ -1174,8 +1186,8 @@
               };
             });
 
-          if (!activeCourseId && dbCourses.length > 0) {
-            activeCourseId = dbCourses[0].course_id;
+          if (!dbCourses.some(course => course.course_id === activeCourseId)) {
+            activeCourseId = dbCourses[0]?.course_id || null;
           }
         } catch (err) {
           console.error("Failed to load faculty classes/students:", err);
@@ -1183,19 +1195,24 @@
             err?.message || "Could not load classes from Supabase.";
         } finally {
           loadingClasses = false;
-          if (role === "faculty" && view === "home") {
-            $("#main").innerHTML = VIEWS.faculty("home");
+          if (role === "faculty" && ["home", "archive"].includes(view)) {
+            $("#main").innerHTML = VIEWS.faculty(view);
           }
         }
       }
 
-      function openCreateClassModal() {
+      function openCreateClassModal(course = null) {
         const facultyId = facultyProfile?.user_id || user?.id || "";
         modal(`
-          <h3>Create New Class</h3>
-          <p class="sub">Add a class to your SHS Faculty load in Supabase.</p>
+          <h3>${course ? "Edit class schedule" : "Create New Class"}</h3>
           <div id="createClassFeedback"></div>
-          <form id="createClassForm" onsubmit="submitCreateClass(event)">
+          <form id="createClassForm" data-course="${esc(course?.course_id || "")}" onsubmit="submitCreateClass(event)">
+            <fieldset><legend>Meeting days</legend>
+              ${weekdays.map((day, i) => `<label style="display:inline-block;margin:4px"><input style="width:auto" type="checkbox" name="meetingDay" value="${i}"> ${day}</label>`).join("")}
+            </fieldset>
+            <div class="f"><label for="meetingTime">Start time (Philippine time)</label><input id="meetingTime" type="time" required></div>
+            <label><input id="autoStart" style="width:auto" type="checkbox"> Start attendance automatically</label>
+            <div class="f"><label for="sessionMinutes">Attendance duration (minutes)</label><input id="sessionMinutes" type="number" min="1" max="120" value="30" required></div>
             <div class="f">
               <label for="clsCode">Course / Class Code</label>
               <input id="clsCode" name="course_code" type="text" placeholder="e.g. CS102-SHS" required />
@@ -1231,6 +1248,19 @@
             </div>
           </form>
         `);
+        if (course) {
+          $("#clsCode").value = course.course_code;
+          $("#clsName").value = course.course_name;
+          $("#clsGrade").value = course.grade_level;
+          $("#clsStrand").value = course.strand;
+          for (const id of ["clsCode","clsName","clsGrade","clsStrand"]) $("#" + id).disabled = true;
+          $("#meetingTime").value = course.meeting_time || "";
+          $("#autoStart").checked = course.auto_start;
+          $("#sessionMinutes").value = course.session_minutes || 30;
+          document.querySelectorAll('[name="meetingDay"]').forEach(box => {
+            box.checked = course.meeting_days?.includes(Number(box.value));
+          });
+        }
       }
 
       async function submitCreateClass(event) {
@@ -1249,6 +1279,11 @@
         const course_name = $("#clsName").value.trim();
         const grade_level = $("#clsGrade").value;
         const strand = $("#clsStrand").value;
+        const meeting_days = Array.from(event.target.querySelectorAll('[name="meetingDay"]:checked'), box => Number(box.value));
+        if (!meeting_days.length) {
+          feedback.textContent = "Choose at least one meeting day.";
+          return;
+        }
 
         if (!course_code || !course_name) return;
         if (btn) {
@@ -1256,17 +1291,18 @@
           btn.textContent = "Saving...";
         }
         try {
-          const { data, error } = await sb
-            .from("courses")
-            .insert({
-              course_code,
-              course_name,
-              grade_level,
-              strand,
-              faculty_id: facultyId,
-            })
-            .select()
-            .single();
+          const schedule = {
+              meeting_days,
+              meeting_time: $("#meetingTime").value,
+              auto_start: $("#autoStart").checked,
+              session_minutes: Number($("#sessionMinutes").value),
+          };
+          const courseId = event.target.dataset.course;
+          const courses = sb.from("courses");
+          const mutation = courseId
+            ? courses.update(schedule).eq("course_id", courseId).eq("faculty_id", facultyId)
+            : courses.insert({course_code, course_name, grade_level, strand, faculty_id: facultyId, ...schedule});
+          const {data, error} = await mutation.select().single();
           if (error) throw error;
           if (data?.course_id) activeCourseId = data.course_id;
           closeModal();
@@ -1957,7 +1993,7 @@
 
           if (durationMinutes === null) {
             const courseArg = courseId ? `'${esc(courseId)}'` : "null";
-            modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="session-duration-title"><h3 id="session-duration-title">Start class session</h3><p class="sub">Choose how long attendance check-in will remain open.</p><form onsubmit="event.preventDefault(); startSession(${courseArg}, Number(this.elements.duration.value))"><label>Session duration (minutes)<input name="duration" type="number" min="1" max="120" step="1" value="30" required></label><p class="sub">Choose between 1 and 120 minutes.</p><button class="btn full" type="submit"><i class="ph-bold ph-play"></i>Start session</button></form></div>`);
+            modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="session-duration-title"><h3 id="session-duration-title">Start class session</h3><p class="sub">Choose how long attendance check-in will remain open.</p><form onsubmit="event.preventDefault(); startSession(${courseArg}, Number(this.elements.duration.value))"><label>Session duration (minutes)<input name="duration" type="number" min="1" max="120" step="1" value="${Number(targetCourse?.session_minutes) || 30}" required></label><p class="sub">Choose between 1 and 120 minutes.</p><button class="btn full" type="submit"><i class="ph-bold ph-play"></i>Start session</button></form></div>`);
             return;
           }
           durationMinutes = Math.min(Math.max(Number(durationMinutes) || 30, 1), 120);
@@ -1972,6 +2008,15 @@
             dbSession = res?.session || null;
           }
 
+          showFacultySession(targetCourse, label, durationMinutes, dbSession);
+        } catch (error) {
+          modal(
+            `<h3>Could not start the session</h3><p class="sub">${esc(error.message)}</p><button class="btn full" onclick="closeModal()">Close</button>`,
+          );
+        }
+      }
+
+      function showFacultySession(targetCourse, label, durationMinutes, dbSession, navigate = true) {
           const startMs = dbSession?.started_at
             ? new Date(dbSession.started_at).getTime()
             : Date.now();
@@ -1998,14 +2043,23 @@
           saveSharedSession(session);
           S.set(session);
           lastTk = -1;
-          go("session");
+          if (navigate || view === "session") go("session");
+          else if (view === "home") go("home");
           void syncLiveRosterFromDb(session);
-        } catch (error) {
-          modal(
-            `<h3>Could not start the session</h3><p class="sub">${esc(error.message)}</p><button class="btn full" onclick="closeModal()">Close</button>`,
-          );
-        }
       }
+      async function discoverScheduledSession() {
+        const courses = dbCourses.filter(course => course.auto_start);
+        if (!courses.length || S.get() || document.hidden) return;
+        const {data} = await getSupabaseClient().from("class_sessions").select("*")
+          .in("course_id", courses.map(course => course.course_id)).eq("is_active", true)
+          .not("scheduled_for", "is", null).gt("expires_at", new Date().toISOString())
+          .order("started_at", {ascending:true}).limit(1);
+        const session = data?.[0];
+        const course = dbCourses.find(item => item.course_id === session?.course_id);
+        if (course && !(readSharedSession()?.end > Date.now())) showFacultySession(course,
+          course.course_code + " - " + course.course_name, course.session_minutes, session, false);
+      }
+      setInterval(discoverScheduledSession, 15000);
       function renderQr(session, token) {
         const container = $("#qr");
         if (!container) return;
@@ -2225,6 +2279,33 @@
         endingSession = false;
       }
 
+      async function setArchived(courseId, archived) {
+        try {
+          const {error} = await getSupabaseClient().from("courses").update({archived})
+            .eq("course_id", courseId).eq("faculty_id", facultyProfile?.user_id || user.id)
+            .select("course_id").single();
+          if (error) throw error;
+          dbReportSessions = [];
+          await loadFacultyClassesAndStudents();
+        } catch (error) {
+          modal('<h3>Class not updated</h3><p>' + esc(error.message) + '</p><button class="btn" onclick="closeModal()">Close</button>');
+        }
+      }
+
+      async function reviewArchive(courseId) {
+        const {data, error} = await getSupabaseClient().from("class_sessions")
+          .select("started_at, attendance_logs(status)").eq("course_id", courseId)
+          .order("started_at", {ascending:false});
+        const rows = (data || []).map(session => {
+          const counts = ["Present", "Late", "Absent"].map(status =>
+            status + ": " + session.attendance_logs.filter(log => log.status === status).length);
+          return '<p><b>' + esc(new Date(session.started_at).toLocaleString()) +
+            '</b><br>' + counts.join(" · ") + '</p>';
+        });
+        modal('<h3>Session history</h3>' + (error ? esc(error.message) : rows.join("") || "<p>No sessions recorded.</p>") +
+          '<button class="btn" onclick="closeModal()">Close</button>');
+      }
+
       function renderFacultyClassesList(activeSession) {
         if (loadingClasses) {
           return `<div class="panel pad"><p style="margin:0;color:var(--muted)">Loading classes from database...</p></div>`;
@@ -2244,6 +2325,7 @@
             const meta = [
               course.grade_level,
               course.strand,
+              courseSchedule(course),
               `${enrolledCount} ${enrolledCount === 1 ? "student" : "students"} enrolled`,
             ]
               .filter(Boolean)
@@ -2257,6 +2339,8 @@
                   <p>${esc(meta)}</p>
                 </div>
                 <div class="slot-actions">
+                  <button type="button" class="btn ghost" onclick="openCreateClassModal(dbCourses.find(c => c.course_id === '${esc(course.course_id)}'))">Edit schedule</button>
+                  <button type="button" class="btn ghost" onclick="setArchived('${esc(course.course_id)}', true)">Archive</button>
                   <button type="button" class="btn ghost" onclick="openManageStudentsModal('${esc(course.course_id)}')">
                     <i class="ph ph-user-plus"></i>Add / View students
                   </button>
@@ -2272,12 +2356,17 @@
 
       VIEWS.faculty = (v) => {
         const s = S.get();
+        if (v === "archive") return head("Archived classes", "Past classes and their attendance sessions.",
+          '<button class="btn ghost" onclick="go(\'home\')">My Classes</button>') +
+          (archivedCourses.map(course => `<article class="panel pad"><h3>${esc(course.course_code)} · ${esc(course.course_name)}</h3>
+          <p>${esc(courseSchedule(course))}</p><button class="btn ghost" onclick="reviewArchive('${esc(course.course_id)}')">Review sessions</button>
+          <button class="btn ghost" onclick="setArchived('${esc(course.course_id)}', false)">Restore class</button></article>`).join("") || '<div class="panel pad">No archived classes.</div>');
         if (v === "home")
           return (
             head(
               "My Classes",
               "Create a class, enroll students, and start check-in sessions.",
-              `<button type="button" class="btn" onclick="openCreateClassModal()"><i class="ph-bold ph-plus"></i>Create class</button>`,
+              `<button class="btn ghost" onclick="go('archive')">Archived classes</button><button type="button" class="btn" onclick="openCreateClassModal()"><i class="ph-bold ph-plus"></i>Create class</button>`,
             ) +
             `<div class="sec-row"><h2 class="sec">Your Classes</h2></div>${renderFacultyClassesList(s)}`
           );
@@ -2324,7 +2413,7 @@
           name: account.name,
           role: "faculty",
           email: account.email,
-          id: account.id,
+          id: account.userId,
         });
     </script>
     <script type="module">
