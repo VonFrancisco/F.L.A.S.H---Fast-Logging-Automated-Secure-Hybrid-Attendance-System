@@ -30,8 +30,8 @@ export async function getFacultyCourses(facultyId) {
   return data;
 }
 
-// 3. Start a 30-minute class session (Faculty)
-export async function startClassSession(courseId) {
+// 3. Start a class session (Faculty)
+export async function startClassSession(courseId, durationMinutes = 30) {
   const { data: existing, error: existingErr } = await supabase
     .from('class_sessions')
     .select('*')
@@ -49,7 +49,8 @@ export async function startClassSession(courseId) {
   }
 
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 30 * 60 * 1000);
+  const sessionMinutes = Math.min(Math.max(Number(durationMinutes) || 30, 1), 120);
+  const expiresAt = new Date(now.getTime() + sessionMinutes * 60 * 1000);
   const qrHash = `FLASH-${courseId.slice(0, 8)}-${crypto.randomUUID()}`;
 
   const { data, error } = await supabase
@@ -57,7 +58,7 @@ export async function startClassSession(courseId) {
     .insert([{
       course_id: courseId,
       qr_code_hash: qrHash,
-      expiration_timer_minutes: 30,
+      expiration_timer_minutes: sessionMinutes,
       started_at: now.toISOString(),
       expires_at: expiresAt.toISOString(),
       is_active: true

@@ -1828,6 +1828,20 @@
           directorChartMode === "term" ? "term" : directorChartMode;
 
         modal(`<div class="modal export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title"><h3 id="export-title">Download attendance PDF</h3><p class="sub">Choose the period to include in your report.</p><form onsubmit="event.preventDefault(); downloadDirectorReport()"><fieldset style="border:0;padding:0;margin:0"><legend class="sec" style="font-size:14px">Report period</legend><div class="export-period-grid"><label class="export-period-option"><input type="radio" name="pdf-period" value="custom" onchange="toggleDirectorExportFields()" ${defaultPeriod === "custom" ? "checked" : ""}>Custom range</label><label class="export-period-option"><input type="radio" name="pdf-period" value="daily" onchange="toggleDirectorExportFields()" ${defaultPeriod === "daily" ? "checked" : ""}>Daily</label><label class="export-period-option"><input type="radio" name="pdf-period" value="weekly" onchange="toggleDirectorExportFields()" ${defaultPeriod === "weekly" ? "checked" : ""}>Weekly</label><label class="export-period-option"><input type="radio" name="pdf-period" value="monthly" onchange="toggleDirectorExportFields()" ${defaultPeriod === "monthly" ? "checked" : ""}>Monthly</label><label class="export-period-option"><input type="radio" name="pdf-period" value="term" onchange="toggleDirectorExportFields()" ${defaultPeriod === "term" ? "checked" : ""}>Per term</label></div></fieldset><div class="export-period-fields" data-export-period="custom"><label>Start date<input id="pdf-start-date" type="date" value="${startDate}"></label><label>End date<input id="pdf-end-date" type="date" value="${endDate}"></label></div><div class="export-period-fields" data-export-period="daily" hidden><label>Date<input id="pdf-daily-date" type="date" value="${todayValue}"></label></div><div class="export-period-fields" data-export-period="weekly" hidden><label>Date in week<input id="pdf-week-date" type="date" value="${todayValue}" max="${todayValue}"></label></div><div class="export-period-fields" data-export-period="monthly" hidden><label>Month<input id="pdf-month" type="month" value="${currentMonthValue}" max="${currentMonthValue}"></label></div><div class="export-period-fields" data-export-period="term" hidden><p class="export-period-note">The report will compare all available academic terms.</p></div><div class="export-modal-actions"><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button><button class="btn" type="submit"><i class="ph-bold ph-download-simple"></i>Download PDF</button></div></form></div>`);
+        const exportModal = document.querySelector("#modal");
+        const exportForm = exportModal?.querySelector("form");
+        const exportFieldset = exportForm?.querySelector("fieldset");
+        if (exportForm && exportFieldset) {
+          exportModal.querySelector("#export-title").textContent = "Export attendance report";
+          exportFieldset.insertAdjacentHTML(
+            "beforebegin",
+            '<label>Strand<select id="export-strand" class="pick"><option value="all">All strands</option><option value="STEM">STEM</option><option value="ABM">ABM</option><option value="HUMSS">HUMSS</option></select></label>',
+          );
+          exportModal.querySelector(".export-modal-actions")?.insertAdjacentHTML(
+            "afterbegin",
+            '<button class="btn ghost" type="button" onclick="downloadDirectorCsv()"><i class="ph-bold ph-file-csv"></i>Download Excel CSV</button>',
+          );
+        }
         toggleDirectorExportFields();
       }
 
@@ -2186,7 +2200,8 @@
         )?.value;
         if (!reportMode) return;
         const chartMode = reportMode === "custom" ? "daily" : reportMode;
-        const allRows = DIRECTOR_GRAPH_ROWS;
+        const selectedStrand = document.querySelector("#export-strand")?.value || "all";
+        const allRows = filterDirectorRowsByStrand(DIRECTOR_GRAPH_ROWS, selectedStrand);
         const parseDate = (value) => {
           const [year, month, day] = value.split("-").map(Number);
           return new Date(year, month - 1, day);
@@ -2257,6 +2272,7 @@
             return date >= startDate && date < exclusiveEnd;
           });
         }
+        periodLabel += ` - ${selectedStrand === "all" ? "All strands" : selectedStrand}`;
         if (!rows.length) {
           alert("There are no attendance records for that period.");
           return;
@@ -2398,6 +2414,85 @@
         const filenamePeriod = reportMode === "custom" ? "custom-range" : reportMode;
         pdf.save(`flash-attendance-${filenamePeriod}.pdf`);
         closeModal();
+      }
+
+      function filterDirectorRowsByStrand(rows, strand) {
+        if (!strand || strand === "all") return rows;
+        return rows.filter((row) => {
+          const value = String(row.strand || row.track || row.program || "")
+            .trim()
+            .toUpperCase();
+          return value === strand.toUpperCase();
+        });
+      }
+
+      function downloadDirectorCsv() {
+        const reportMode = document.querySelector(
+          'input[name="pdf-period"]:checked',
+        )?.value;
+        if (!reportMode) return;
+        const strand = document.querySelector("#export-strand")?.value || "all";
+        let rows = filterDirectorRowsByStrand(DIRECTOR_GRAPH_ROWS, strand);
+        const parseDate = (value) => {
+          const [year, month, day] = value.split("-").map(Number);
+          return new Date(year, month - 1, day);
+        };
+        const startOfWeek = (date) => {
+          const result = new Date(date);
+          result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
+          result.setHours(0, 0, 0, 0);
+          return result;
+        };
+
+        if (reportMode !== "term") {
+          let startDate;
+          let endDate;
+          if (reportMode === "custom") {
+            startDate = parseDate(document.querySelector("#pdf-start-date").value);
+            endDate = parseDate(document.querySelector("#pdf-end-date").value);
+          } else if (reportMode === "daily") {
+            startDate = parseDate(document.querySelector("#pdf-daily-date").value);
+            endDate = new Date(startDate);
+          } else if (reportMode === "weekly") {
+            startDate = startOfWeek(parseDate(document.querySelector("#pdf-week-date").value));
+            endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 6);
+          } else {
+            const month = document.querySelector("#pdf-month").value;
+            startDate = new Date(`${month}-01T00:00:00`);
+            endDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
+          }
+          const exclusiveEnd = new Date(endDate);
+          exclusiveEnd.setDate(exclusiveEnd.getDate() + 1);
+          rows = rows.filter((row) => {
+            const date = new Date(row.date);
+            return date >= startDate && date < exclusiveEnd;
+          });
+        }
+        if (!rows.length) {
+          alert("There are no attendance records for that period and strand.");
+          return;
+        }
+
+        const csvEscape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+        const header = ["Date", "Strand", "Course", "Enrolled", "Present", "Late", "Absent", "Attendance Rate"];
+        const data = rows.map((row) => [
+          row.date,
+          row.strand || "",
+          row.course,
+          row.enrolled,
+          row.present,
+          row.late,
+          row.absent,
+          row.enrolled ? `${(((row.present + row.late) / row.enrolled) * 100).toFixed(1)}%` : "--",
+        ]);
+        const csv = [header, ...data].map((line) => line.map(csvEscape).join(",")).join("\r\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `flash-attendance-${strand === "all" ? "all-strands" : strand.toLowerCase()}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
       }
 
       VIEWS.director = (v) => {

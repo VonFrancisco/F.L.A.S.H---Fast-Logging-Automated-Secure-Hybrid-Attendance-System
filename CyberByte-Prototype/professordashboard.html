@@ -444,6 +444,18 @@
         align-items: center;
         gap: 8px;
       }
+      .timer-value {
+        min-width: 180px;
+        height: 100px;
+        padding: 0 14px;
+        border-radius: 16px;
+        background: #fff;
+        color: var(--deep);
+        display: grid;
+        place-items: center;
+        font: 700 58px/1 "Bricolage Grotesque", sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
       .dg {
         width: 70px;
         height: 100px;
@@ -474,6 +486,9 @@
         color: var(--flash);
       }
       .timer.low .dg {
+        background: var(--flash);
+      }
+      .timer.low .timer-value {
         background: var(--flash);
       }
       .tnote {
@@ -1423,8 +1438,7 @@
         $("#scrim").classList.remove("on");
       }
 
-      const LEN = 30 * 60 * 1000,
-        CAP = 45,
+      const CAP = 45,
         TOKEN_MS = 30 * 1000,
         STORAGE_KEY = "flash.demo.shared-session",
         DEFAULT_COURSE = "CS101-SHS - Introduction to Computing";
@@ -1922,7 +1936,7 @@
         }
       }
 
-      async function startSession(courseId = null) {
+      async function startSession(courseId = null, durationMinutes = null) {
         try {
           const targetCourse =
             dbCourses.find((c) => c.course_id === (courseId || activeCourseId)) ||
@@ -1941,10 +1955,17 @@
             return;
           }
 
+          if (durationMinutes === null) {
+            const courseArg = courseId ? `'${esc(courseId)}'` : "null";
+            modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="session-duration-title"><h3 id="session-duration-title">Start class session</h3><p class="sub">Choose how long attendance check-in will remain open.</p><form onsubmit="event.preventDefault(); startSession(${courseArg}, Number(this.elements.duration.value))"><label>Session duration (minutes)<input name="duration" type="number" min="1" max="120" step="1" value="30" required></label><p class="sub">Choose between 1 and 120 minutes.</p><button class="btn full" type="submit"><i class="ph-bold ph-play"></i>Start session</button></form></div>`);
+            return;
+          }
+          durationMinutes = Math.min(Math.max(Number(durationMinutes) || 30, 1), 120);
+
           let dbSession = null;
           const startFn = window.FlashBackend?.startClassSession;
           if (targetCourse?.course_id && typeof startFn === "function") {
-            const res = await startFn(targetCourse.course_id);
+            const res = await startFn(targetCourse.course_id, durationMinutes);
             if (res?.error && !res?.session) {
               throw new Error(res.error);
             }
@@ -1957,7 +1978,7 @@
           const durationMs =
             Number(dbSession?.expiration_timer_minutes) > 0
               ? Number(dbSession.expiration_timer_minutes) * 60 * 1000
-              : LEN;
+              : durationMinutes * 60 * 1000;
           const endMs = dbSession?.expires_at
             ? new Date(dbSession.expires_at).getTime()
             : startMs + durationMs;
@@ -2072,10 +2093,17 @@
       function paintTimer(s, left) {
         const t = $("#timer");
         if (!t) return;
-        const v = fmt(left).replace(":", "");
-        t.querySelectorAll(".dg").forEach((e, i) => (e.textContent = v[i]));
+        let timerValue = t.querySelector(".timer-value");
+        if (!timerValue) {
+          t.replaceChildren((timerValue = document.createElement("span")));
+          timerValue.className = "timer-value";
+        }
+        const minutes = Math.floor(left / 60);
+        const seconds = left % 60;
+        timerValue.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
         t.classList.toggle("low", left <= 300);
-        $("#tbar").style.width = (1 - left / (LEN / 1000)) * 100 + "%";
+        const sessionLength = Math.max((s.end - s.start) / 1000, 1);
+        $("#tbar").style.width = (1 - left / sessionLength) * 100 + "%";
         const elapsed = Date.now() - s.start;
         const token = Math.floor(elapsed / TOKEN_MS);
         if (token !== lastTk) {
