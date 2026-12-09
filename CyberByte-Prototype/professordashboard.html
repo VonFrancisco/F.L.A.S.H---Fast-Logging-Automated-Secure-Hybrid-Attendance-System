@@ -2400,7 +2400,7 @@
             head(
               "Class Reports",
               "Attendance records per class and academic period.",
-              `<button type="button" class="btn ghost" onclick="loadFacultyClassReports()"><i class="ph ph-arrow-clockwise"></i>Refresh Reports</button>`,
+              `<button type="button" class="btn" onclick="openFormalReports()">Manage attendance reports</button><button type="button" class="btn ghost" onclick="loadFacultyClassReports()"><i class="ph ph-arrow-clockwise"></i>Refresh Reports</button>`,
             ) +
             `<div class="report-filters"><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
           );
@@ -2495,5 +2495,5 @@
         });
       })();
     </script>
-  </body>
+  <script src="resources/js/formal-reports.js"></script></body>
 </html>

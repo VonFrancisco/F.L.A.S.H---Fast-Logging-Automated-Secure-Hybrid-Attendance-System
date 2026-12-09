@@ -2526,7 +2526,7 @@
               "Export Reports",
               "Share term results with the school board.",
             ) +
-            `<div class="panel center"><i class="ph-duotone ph-file-pdf"></i><h3>Executive summary</h3><p>A PDF with the selected attendance chart, summary rates and professor class records.</p><button class="btn full" type="button" onclick="openDirectorReportDialog()"><i class="ph-bold ph-download-simple"></i>Generate and download PDF</button></div>`
+            `<button type="button" class="btn" onclick="openFormalReports(true)">Manage attendance reports</button><div class="panel center"><i class="ph-duotone ph-file-pdf"></i><h3>Executive summary</h3><p>A PDF with the selected attendance chart, summary rates and professor class records.</p><button class="btn full" type="button" onclick="openDirectorReportDialog()"><i class="ph-bold ph-download-simple"></i>Generate and download PDF</button></div>`
           );
       };
 
@@ -2576,5 +2576,5 @@
       window.FlashBackend = { supabase, getDirectorOverviewStats };
       void loadDirectorData();
     </script>
-  </body>
+  <script src="resources/js/formal-reports.js"></script></body>
 </html>
