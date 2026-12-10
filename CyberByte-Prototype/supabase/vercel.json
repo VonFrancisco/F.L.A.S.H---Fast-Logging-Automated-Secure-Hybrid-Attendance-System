@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "outputDirectory": "CyberByte-Prototype",
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/director", "destination": "/directordashboard.html" },
+    { "source": "/professor", "destination": "/professordashboard.html" },
+    { "source": "/student", "destination": "/studentdashboard.html" }
+  ]
+}
