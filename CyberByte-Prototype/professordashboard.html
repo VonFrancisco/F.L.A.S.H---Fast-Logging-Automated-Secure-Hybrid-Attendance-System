@@ -685,7 +685,7 @@
       .report-filters {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: flex-start;
         gap: 14px;
         flex-wrap: wrap;
         margin-bottom: 12px;
@@ -832,6 +832,14 @@
         border-color: var(--ultra);
         box-shadow: 0 0 0 3px #dde2ff;
       }
+      .class-form { display: grid; gap: 16px; }
+      .class-form fieldset { margin: 0; padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 14px; background: #f7f8ff; }
+      .class-form legend { padding: 0 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
+      .meeting-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+      .meeting-day, .auto-start { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 600 !important; }
+      .meeting-day input, .auto-start input { width: 16px !important; height: 16px; margin: 0; accent-color: var(--ultra); }
+      .class-form .form-section { display: grid; gap: 14px; padding-top: 4px; }
+      .class-form .form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 4px; }
       .roster-pills {
         display: flex;
         flex-direction: column;
@@ -1002,7 +1010,6 @@
     <div class="scrim" id="scrim" onclick="if(event.target===this)closeModal()">
       <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
     </div>
-    <script src="resources/js/attendance-data.js"></script>
     <script>
       const $ = (s) => document.querySelector(s),
         VIEWS = {};
@@ -1206,12 +1213,13 @@
         modal(`
           <h3>${course ? "Edit class schedule" : "Create New Class"}</h3>
           <div id="createClassFeedback"></div>
-          <form id="createClassForm" data-course="${esc(course?.course_id || "")}" onsubmit="submitCreateClass(event)">
+          <form class="class-form" id="createClassForm" data-course="${esc(course?.course_id || "")}" onsubmit="submitCreateClass(event)">
             <fieldset><legend>Meeting days</legend>
-              ${weekdays.map((day, i) => `<label style="display:inline-block;margin:4px"><input style="width:auto" type="checkbox" name="meetingDay" value="${i}"> ${day}</label>`).join("")}
+              <div class="meeting-days">${weekdays.map((day, i) => `<label class="meeting-day"><input type="checkbox" name="meetingDay" value="${i}"><span>${day}</span></label>`).join("")}</div>
             </fieldset>
-            <div class="f"><label for="meetingTime">Start time (Philippine time)</label><input id="meetingTime" type="time" required></div>
-            <label><input id="autoStart" style="width:auto" type="checkbox"> Start attendance automatically</label>
+            <div class="form-section">
+            <div class="f"><label for="meetingTime">Start time <span class="sub">(Philippine time)</span></label><input id="meetingTime" type="time" required></div>
+            <label class="auto-start"><input id="autoStart" type="checkbox"><span>Start attendance automatically</span></label>
             <div class="f"><label for="sessionMinutes">Attendance duration (minutes)</label><input id="sessionMinutes" type="number" min="1" max="120" value="30" required></div>
             <div class="f">
               <label for="clsCode">Course / Class Code</label>
@@ -1234,15 +1242,16 @@
                 <option value="STEM" selected>STEM</option>
                 <option value="ABM">ABM</option>
                 <option value="HUMSS">HUMSS</option>
-                <option value="TVL">TVL</option>
+                <option value="all">All</option>
               </select>
+            </div>
             </div>
             ${
               facultyId
                 ? ""
                 : `<div class="note bad"><b>Missing Faculty ID</b><span>No matching faculty user_id found for your account.</span></div>`
             }
-            <div style="display:flex;gap:10px;margin-top:18px">
+            <div class="form-actions">
               <button type="button" class="btn ghost full" onclick="closeModal()">Cancel</button>
               <button type="submit" class="btn full" id="createClassBtn" ${facultyId ? "" : "disabled"}>Save Class</button>
             </div>
@@ -1253,12 +1262,18 @@
           $("#clsName").value = course.course_name;
           $("#clsGrade").value = course.grade_level;
           $("#clsStrand").value = course.strand;
-          for (const id of ["clsCode","clsName","clsGrade","clsStrand"]) $("#" + id).disabled = true;
-          $("#meetingTime").value = course.meeting_time || "";
-          $("#autoStart").checked = course.auto_start;
+          $("#meetingTime").value = String(course.meeting_time || "").slice(0, 5);
+          $("#autoStart").checked = Boolean(course.auto_start);
           $("#sessionMinutes").value = course.session_minutes || 30;
+          const savedDays = Array.isArray(course.meeting_days)
+            ? course.meeting_days
+            : String(course.meeting_days || "")
+                .replace(/[{}\[\]]/g, "")
+                .split(",")
+                .map(Number)
+                .filter(Number.isInteger);
           document.querySelectorAll('[name="meetingDay"]').forEach(box => {
-            box.checked = course.meeting_days?.includes(Number(box.value));
+            box.checked = savedDays.includes(Number(box.value));
           });
         }
       }
@@ -1299,9 +1314,10 @@
           };
           const courseId = event.target.dataset.course;
           const courses = sb.from("courses");
+          const classData = {course_code, course_name, grade_level, strand, ...schedule};
           const mutation = courseId
-            ? courses.update(schedule).eq("course_id", courseId).eq("faculty_id", facultyId)
-            : courses.insert({course_code, course_name, grade_level, strand, faculty_id: facultyId, ...schedule});
+            ? courses.update(classData).eq("course_id", courseId).eq("faculty_id", facultyId)
+            : courses.insert({ ...classData, faculty_id: facultyId });
           const {data, error} = await mutation.select().single();
           if (error) throw error;
           if (data?.course_id) activeCourseId = data.course_id;
@@ -1334,7 +1350,7 @@
                   email: enr.student_id,
                 };
                 const info = formatStudentDisplay(stu);
-                return `<div class="roster-pill"><div><b>${esc(info.name)}</b><small>${esc(info.meta)}</small></div><span class="tag ok">Enrolled</span></div>`;
+                return `<div class="roster-pill"><div><b>${esc(info.name)}</b><small>${esc(info.meta)}</small></div><div style="display:flex;align-items:center;gap:8px"><span class="tag ok">Enrolled</span><button type="button" class="btn ghost" style="padding:6px 10px" onclick="removeEnrolledStudent('${esc(enr.enrollment_id)}','${esc(courseId)}')">Remove</button></div></div>`;
               })
               .join("")
           : `<div class="note info"><b>No students enrolled yet</b><span>Select a seeded student below to enroll them in this class.</span></div>`;
@@ -1415,6 +1431,58 @@
         }
       }
 
+      function requestTeacherPassword() {
+        return new Promise((resolve) => {
+          window.resolveTeacherPassword = (value) => {
+            delete window.resolveTeacherPassword;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="remove-student-title"><h3 id="remove-student-title">Confirm student removal</h3><p class="sub">Enter your teacher password to remove this student from the subject.</p><form onsubmit="event.preventDefault(); resolveTeacherPassword(this.elements.password.value)"><label for="removeStudentPassword">Teacher password</label><input id="removeStudentPassword" name="password" type="password" autocomplete="current-password" required autofocus><div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn ghost full" onclick="resolveTeacherPassword(null)">Cancel</button><button type="submit" class="btn bad full">Confirm removal</button></div></form></div>`);
+        });
+      }
+
+      function requestRemovalConfirmation() {
+        return new Promise((resolve) => {
+          window.resolveRemovalConfirmation = (value) => {
+            delete window.resolveRemovalConfirmation;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="remove-student-confirm-title"><h3 id="remove-student-confirm-title">Remove student?</h3><p class="sub">This will remove the student from this subject.</p><div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn ghost full" onclick="resolveRemovalConfirmation(false)">Cancel</button><button type="button" class="btn bad full" onclick="resolveRemovalConfirmation(true)">Continue</button></div></div>`);
+        });
+      }
+
+      async function removeEnrolledStudent(enrollmentId, courseId) {
+        if (!enrollmentId || !courseId) return;
+        if (!(await requestRemovalConfirmation())) return;
+        const sb = getSupabaseClient();
+        try {
+          const { data: authData } = await sb.auth.getUser();
+          const email = authData?.user?.email || user?.email || "";
+          if (!email) throw new Error("Your signed-in account could not be verified.");
+          const password = await requestTeacherPassword();
+          if (password === null) return;
+          if (!password) throw new Error("Password is required to remove a student.");
+          const { error: authError } = await sb.auth.signInWithPassword({ email, password });
+          if (authError) throw new Error("Incorrect password. Student was not removed.");
+
+          const { error } = await sb
+            .from("course_enrollments")
+            .delete()
+            .eq("enrollment_id", enrollmentId)
+            .eq("course_id", courseId);
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          modal(renderManageStudentsModalContent(courseId));
+        } catch (err) {
+          const feedback = $("#enrollFeedback");
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Removal failed</b><span>${esc(err?.message || "Could not remove student.")}</span></div>`;
+          }
+        }
+      }
+
       function boot(u) {
         user = u;
         role = "faculty";
@@ -1478,8 +1546,6 @@
         TOKEN_MS = 30 * 1000,
         STORAGE_KEY = "flash.demo.shared-session",
         DEFAULT_COURSE = "CS101-SHS - Introduction to Computing";
-      const REPORT_STUDENTS = FLASH_ATTENDANCE_DATA.students;
-      const REPORT_ROWS = FLASH_ATTENDANCE_DATA.rows;
       const REPORT_MONTH_OPTIONS = [
         { value: "2026-07", label: "July 2026" },
         { value: "2026-08", label: "August 2026" },
@@ -1494,7 +1560,11 @@
         term1: ["2026-07", "2026-08", "2026-09", "2026-10"],
         term2: ["2026-10", "2026-11", "2026-12", "2027-01", "2027-02"],
       };
-      const REPORT_TERMS = FLASH_ATTENDANCE_DATA.terms;
+      const REPORT_TERMS = [
+        { value: "term1", label: "Term 1", start: new Date(2026, 6, 1), end: new Date(2026, 9, 15) },
+        { value: "term2", label: "Term 2", start: new Date(2026, 9, 15) },
+        { value: "term3", label: "Term 3 (Not yet available)", disabled: true },
+      ];
 
       let dbReportSessions = [];
       let dbReportLogs = [];
@@ -1516,6 +1586,7 @@
       }
       let reportTerm = new Date() < REPORT_TERMS[1].start ? "term1" : "term2";
       let reportMonth = getReportMonthKey(new Date());
+      let reportWeek = "all";
       const availableReportMonths = REPORT_MONTHS_BY_TERM[reportTerm].filter(
         (month) =>
           !REPORT_MONTH_OPTIONS.find((option) => option.value === month)
@@ -1529,11 +1600,7 @@
           [...availableReportMonths]
             .reverse()
             .find((month) =>
-              REPORT_ROWS.some(
-                (row) =>
-                  getReportMonthKey(row.date) === month &&
-                  reportRowIsInTerm(row, selectedTerm),
-              ),
+              true,
             ) || availableReportMonths[0];
       }
       let mem = null,
@@ -1573,16 +1640,6 @@
         String(Math.floor(s / 60)).padStart(2, "0") +
         ":" +
         String(s % 60).padStart(2, "0");
-      function getReportStudentNames(row, status) {
-        const start =
-          status === "present"
-            ? 0
-            : status === "late"
-              ? row.present
-              : row.present + row.late;
-        return REPORT_STUDENTS.slice(start, start + row[status]);
-      }
-
       async function loadFacultyClassReports() {
         const sb = getSupabaseClient();
         if (!sb) return;
@@ -1801,31 +1858,13 @@
           (term) => term.value === reportTerm,
         );
         const liveRows = buildLiveReportRows();
-        const sourceRows =
-          liveRows.length || reportLoadedFromDb
-            ? liveRows
-            : REPORT_ROWS.map((row, index) => ({
-                key: `sample-${index}`,
-                date: row.date,
-                course: row.course,
-                enrolled: row.enrolled,
-                byStatus: {
-                  absent: getReportStudentNames(row, "absent").sort((a, b) =>
-                    a.localeCompare(b),
-                  ),
-                  late: getReportStudentNames(row, "late").sort((a, b) =>
-                    a.localeCompare(b),
-                  ),
-                  present: getReportStudentNames(row, "present").sort((a, b) =>
-                    a.localeCompare(b),
-                  ),
-                },
-              }));
+        const sourceRows = liveRows;
 
         const rows = sourceRows.filter(
           (row) =>
             reportRowIsInTerm(row, selectedTerm) &&
-            getReportMonthKey(row.date) === reportMonth,
+            getReportMonthKey(row.date) === reportMonth &&
+            (reportWeek === "all" || Math.ceil(new Date(row.date).getDate() / 7) === Number(reportWeek)),
         );
 
         if (!rows.length) {
@@ -1835,7 +1874,7 @@
           if (loadingReportData && !reportLoadedFromDb) {
             return `<tr class="report-empty-row"><td colspan="4">Loading attendance records for ${esc(monthLabel)}...</td></tr>`;
           }
-          return `<tr class="report-empty-row"><td colspan="4">No attendance records for ${esc(monthLabel)}.</td></tr>`;
+          return `<tr class="report-empty-row"><td colspan="4">No attendance records for ${esc(monthLabel)}${reportWeek === "all" ? "" : `, week ${esc(reportWeek)}`}.</td></tr>`;
         }
 
         return rows
@@ -1863,16 +1902,16 @@
           reportMonth =
             [...months]
               .reverse()
-              .find((month) =>
-                REPORT_ROWS.some(
-                  (row) =>
-                    getReportMonthKey(row.date) === month &&
-                    reportRowIsInTerm(row, term),
-                ),
-              ) || months[0];
+              .find((month) => month) || months[0];
         }
+        reportWeek = "all";
         $("#reportMonth").innerHTML = renderReportMonthOptions();
         $("#reportMonth").value = reportMonth;
+        const weekSelect = $("#reportWeek");
+        if (weekSelect) {
+          weekSelect.innerHTML = renderReportWeekOptions();
+          weekSelect.value = reportWeek;
+        }
         $("#reportTableBody").innerHTML = renderReportRows();
       }
       function renderReportMonthOptions() {
@@ -1896,6 +1935,21 @@
         )
           return;
         reportMonth = value;
+        reportWeek = "all";
+        const weekSelect = $("#reportWeek");
+        if (weekSelect) {
+          weekSelect.innerHTML = renderReportWeekOptions();
+          weekSelect.value = reportWeek;
+        }
+        $("#reportTableBody").innerHTML = renderReportRows();
+      }
+      function renderReportWeekOptions() {
+        const [year, month] = reportMonth.split("-").map(Number);
+        const weeks = Math.ceil(new Date(year, month, 0).getDate() / 7);
+        return `<option value="all">All weeks</option>${Array.from({length: weeks}, (_, i) => `<option value="${i + 1}">Week ${i + 1} (${i * 7 + 1}-${Math.min((i + 1) * 7, new Date(year, month, 0).getDate())})</option>`).join("")}`;
+      }
+      function changeReportWeek(value) {
+        reportWeek = value;
         $("#reportTableBody").innerHTML = renderReportRows();
       }
       async function syncLiveRosterFromDb(sessionObj) {
@@ -1993,7 +2047,7 @@
 
           if (durationMinutes === null) {
             const courseArg = courseId ? `'${esc(courseId)}'` : "null";
-            modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="session-duration-title"><h3 id="session-duration-title">Start class session</h3><p class="sub">Choose how long attendance check-in will remain open.</p><form onsubmit="event.preventDefault(); startSession(${courseArg}, Number(this.elements.duration.value))"><label>Session duration (minutes)<input name="duration" type="number" min="1" max="120" step="1" value="${Number(targetCourse?.session_minutes) || 30}" required></label><p class="sub">Choose between 1 and 120 minutes.</p><button class="btn full" type="submit"><i class="ph-bold ph-play"></i>Start session</button></form></div>`);
+            modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="session-duration-title"><h3 id="session-duration-title">Start class session</h3><p class="sub">Choose how long attendance check-in will remain open.</p><form onsubmit="event.preventDefault(); startSession(${courseArg}, Number(this.elements.duration.value))"><label>Session duration (minutes)<input name="duration" type="number" min="1" max="120" step="1" value="${Number(targetCourse?.session_minutes) || 30}" required></label><p class="sub">Choose between 1 and 120 minutes.</p><div style="display:flex;gap:10px"><button class="btn ghost full" type="button" onclick="closeModal()">Cancel</button><button class="btn full" type="submit"><i class="ph-bold ph-play"></i>Start session</button></div></form></div>`);
             return;
           }
           durationMinutes = Math.min(Math.max(Number(durationMinutes) || 30, 1), 120);
@@ -2008,6 +2062,7 @@
             dbSession = res?.session || null;
           }
 
+          closeModal();
           showFacultySession(targetCourse, label, durationMinutes, dbSession);
         } catch (error) {
           modal(
@@ -2036,7 +2091,7 @@
             courseId: targetCourse?.course_id || null,
             start: startMs,
             end: endMs,
-            capacity: CAP,
+            capacity: (enrollmentsByCourse[targetCourse?.course_id] || []).length,
             updatedAt: Date.now(),
             checkins: [],
           };
@@ -2140,8 +2195,9 @@
               .join("")
           : `<div class="empty"><i class="ph ph-users"></i><p>No attendance records yet</p></div>`;
         $("#cnt").textContent = checkins.length;
+        const capacity = Number(s.capacity) || 0;
         $("#cbar").style.width =
-          Math.min((checkins.length / CAP) * 100, 100) + "%";
+          (capacity ? Math.min((checkins.length / capacity) * 100, 100) : 0) + "%";
         lastRosterUpdate = s.updatedAt;
       }
       function paintTimer(s, left) {
@@ -2392,7 +2448,7 @@
 <p class="tnote">Session timer and rotating check-in QR code.</p><div class="bar"><i id="tbar"></i></div></div>
 <div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
 <button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
-<aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Attendance check-ins appear here when recorded.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
+<aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${S.get()?.capacity ?? 0}</span></div><small class="roster-note">Attendance check-ins appear here when recorded.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
           );
         }
         if (v === "reports") {
@@ -2402,7 +2458,7 @@
               "Attendance records per class and academic period.",
               `<button type="button" class="btn" onclick="openFormalReports()">Manage attendance reports</button><button type="button" class="btn ghost" onclick="loadFacultyClassReports()"><i class="ph ph-arrow-clockwise"></i>Refresh Reports</button>`,
             ) +
-            `<div class="report-filters"><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
+            `<div class="report-filters"><label for="reportWeek">Week<select class="pick" id="reportWeek" aria-label="Report week" onchange="changeReportWeek(this.value)">${renderReportWeekOptions()}</select></label><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
           );
         }
       };

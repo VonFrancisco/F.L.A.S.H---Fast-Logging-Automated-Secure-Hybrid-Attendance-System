@@ -226,7 +226,7 @@ window.FlashAuth = (() => {
           return;
         }
 
-        const profile = await backend.getUserSessionProfile(email);
+        const profile = await backend.getUserSessionProfile(email, authData.user.id);
         if (!profile) {
           await supabase.auth.signOut();
           clear();

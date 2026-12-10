@@ -2,12 +2,24 @@
 import { supabase } from './supabase.js';
 
 // 1. Fetch user profile by institutional email (replaces hardcoded demo users)
-export async function getUserSessionProfile(email) {
-  const { data, error } = await supabase
+export async function getUserSessionProfile(email, authUserId = null) {
+  const query = supabase
     .from('users')
-    .select('*, shs_students(*)')
-    .eq('email', email.trim().toLowerCase())
-    .single();
+    .select('*, shs_students(*)');
+
+  let { data, error } = authUserId
+    ? await query.eq('user_id', authUserId).maybeSingle()
+    : await query.eq('email', email.trim().toLowerCase()).maybeSingle();
+
+  // Some existing profiles were created before user_id was linked to Auth.
+  // Keep email as a compatibility fallback, while preferring the Auth UUID.
+  if (!data && !error && authUserId) {
+    ({ data, error } = await supabase
+      .from('users')
+      .select('*, shs_students(*)')
+      .eq('email', email.trim().toLowerCase())
+      .maybeSingle());
+  }
 
   if (error) {
     console.error('Error fetching user profile:', error.message);

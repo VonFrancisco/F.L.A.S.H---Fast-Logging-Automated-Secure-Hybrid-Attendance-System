@@ -1470,6 +1470,7 @@
       <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="resources/js/portal-auth.js"></script>
     <script>
       const $ = (s) => document.querySelector(s),
         VIEWS = {};
@@ -2530,7 +2531,10 @@
           );
       };
 
-      boot({ name: "Dir. Ramon Reyes", role: "director" });
+      const account = window.FlashAuth?.requireRole("director");
+      if (account) {
+        boot({ name: account.name, role: account.role });
+      }
       initializeDirectorInsightUpdates();
     </script>
     <script>
