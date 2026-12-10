@@ -1183,10 +1183,7 @@
             if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
               latestCoords = { lat: latitude, lng: longitude };
             }
-            const dLat = (latitude - 14.5311) * 111;
-            const dLng = (longitude - 121.0218) * 107;
-            const distKm = Math.sqrt(dLat * dLat + dLng * dLng);
-            locationStatusLabel = distKm <= 0.6 ? "Onsite" : "Online";
+            locationStatusLabel = classifyLocation(latitude, longitude);
             const badge = $("#locStatusBadge");
             if (badge) badge.textContent = locationStatusLabel;
           },
@@ -1995,6 +1992,7 @@
       import {
         getUserSessionProfile,
         submitStudentCheckin,
+        classifyLocation,
       } from "./resources/js/attendance-service.js";
 
       window.FlashBackend = {

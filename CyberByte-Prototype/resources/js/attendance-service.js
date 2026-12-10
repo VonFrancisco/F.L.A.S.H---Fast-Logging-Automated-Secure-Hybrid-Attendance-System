@@ -1,6 +1,48 @@
 // js/attendance-service.js
 import { supabase } from './supabase.js';
 
+const CAMPUS_POLYGON = [
+  [14.530831, 121.02142],
+  [14.530901, 121.021566],
+  [14.531308, 121.021349],
+  [14.531237, 121.021209],
+];
+const CAMPUS_CENTER = CAMPUS_POLYGON.reduce(
+  (sum, [lat, lng]) => [sum[0] + lat / CAMPUS_POLYGON.length, sum[1] + lng / CAMPUS_POLYGON.length],
+  [0, 0],
+);
+const CAMPUS_RADIUS_METERS = 1150;
+
+function pointInPolygon(lat, lng, polygon = CAMPUS_POLYGON) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [yi, xi] = polygon[i];
+    const [yj, xj] = polygon[j];
+    const intersects = yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function distanceMeters(lat1, lng1, lat2, lng2) {
+  const earthRadius = 6371000;
+  const toRadians = (value) => (value * Math.PI) / 180;
+  const dLat = toRadians(lat2 - lat1);
+  const dLng = toRadians(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
+  return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function classifyLocation(lat, lng) {
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return 'Location unavailable';
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  if (pointInPolygon(latitude, longitude)) return 'Onsite';
+  return distanceMeters(latitude, longitude, CAMPUS_CENTER[0], CAMPUS_CENTER[1]) <= CAMPUS_RADIUS_METERS
+    ? 'Near the campus = Online'
+    : 'Online';
+}
+
 // 1. Fetch user profile by institutional email (replaces hardcoded demo users)
 export async function getUserSessionProfile(email, authUserId = null) {
   const query = supabase
@@ -143,6 +185,7 @@ export async function submitStudentCheckin({ qrHash, studentId, mode = 'QR', lat
       mode,
       latitude: lat,
       longitude: lng,
+      location_status: classifyLocation(lat, lng),
       scanned_at: now.toISOString(),
       synced_at: now.toISOString()
     }])

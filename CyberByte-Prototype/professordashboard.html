@@ -1571,6 +1571,23 @@
         TOKEN_MS = 30 * 1000,
         STORAGE_KEY = "flash.demo.shared-session",
         DEFAULT_COURSE = "CS101-SHS - Introduction to Computing";
+      const CAMPUS_POLYGON = [[14.530831,121.02142],[14.530901,121.021566],[14.531308,121.021349],[14.531237,121.021209]];
+      const CAMPUS_CENTER = CAMPUS_POLYGON.reduce((s, p) => [s[0] + p[0] / CAMPUS_POLYGON.length, s[1] + p[1] / CAMPUS_POLYGON.length], [0, 0]);
+      function classifyRosterLocation(lat, lng) {
+        lat = Number(lat); lng = Number(lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return "Location unavailable";
+        let inside = false;
+        for (let i = 0, j = CAMPUS_POLYGON.length - 1; i < CAMPUS_POLYGON.length; j = i++) {
+          const [yi, xi] = CAMPUS_POLYGON[i], [yj, xj] = CAMPUS_POLYGON[j];
+          if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+        if (inside) return "Onsite";
+        const rad = Math.PI / 180;
+        const dLat = (lat - CAMPUS_CENTER[0]) * rad, dLng = (lng - CAMPUS_CENTER[1]) * rad;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat * rad) * Math.cos(CAMPUS_CENTER[0] * rad) * Math.sin(dLng / 2) ** 2;
+        const meters = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return meters <= 1150 ? "Near the campus = Online" : "Online";
+      }
       const REPORT_MONTH_OPTIONS = [
         { value: "2026-07", label: "July 2026" },
         { value: "2026-08", label: "August 2026" },
@@ -1811,8 +1828,11 @@
 
           const byStatus = { absent: [], late: [], present: [] };
           participantIds.forEach((sid) => {
-            const name = dbReportStudentsMap[sid] || sid;
             const logRow = logByStudent.get(sid);
+            const baseName = dbReportStudentsMap[sid] || sid;
+            const rawLocation = logRow?.location_status || classifyRosterLocation(logRow?.latitude, logRow?.longitude);
+            const location = rawLocation === "Near the campus = Online" ? "Online" : rawLocation;
+            const name = logRow ? `${baseName} · ${location}` : baseName;
             const st = String(logRow?.status || "").trim().toLowerCase();
             if (st === "late" || st === "tardy" || st === "l") {
               byStatus.late.push(name);
@@ -2020,12 +2040,7 @@
               l.student_id ||
               "Student";
             const ts = l.scanned_at ? new Date(l.scanned_at).getTime() : Date.now();
-            const locLabel =
-              l.location_status ||
-              (Number.isFinite(Number(l.latitude)) &&
-              Number.isFinite(Number(l.longitude))
-                ? "Onsite"
-                : "Location unavailable");
+            const locLabel = l.location_status || classifyRosterLocation(l.latitude, l.longitude);
             return {
               name: `${fullName} (${l.status || "Present"})`,
               locationStatus: locLabel,

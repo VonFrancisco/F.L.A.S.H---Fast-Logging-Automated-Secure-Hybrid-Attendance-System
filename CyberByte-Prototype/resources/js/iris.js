@@ -16,7 +16,6 @@ window.FlashIris = (() => {
     recommendations: "Recommended follow-up",
   };
   const results = { generate: {}, ask: {} };
-  const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   let asOf;
   let pending;
   let mounted;
@@ -136,37 +135,18 @@ window.FlashIris = (() => {
 
   function responseError(payload, status) {
     if (status === 401) return new Error(payload?.message || "Your session has expired. Sign in again to use I.R.I.S.");
-    if (status === 404) return new Error(localPreview
-      ? "The local I.R.I.S. route is missing. Restart the backend from the repository root."
-      : "The I.R.I.S. Edge Function is not deployed to this Supabase project.");
+    if (status === 404) return new Error("The I.R.I.S. Edge Function is not deployed to this Supabase project.");
     if (payload?.message) return new Error(payload.message + (payload.requestId ? ` (Request ${payload.requestId})` : ""));
     return new Error("I.R.I.S. could not complete the request. Check the backend logs.");
   }
 
   async function requestInsights(client, body) {
-    if (!localPreview) {
-      const { data, error } = await client.functions.invoke("iris", { body });
-      if (error) {
-        const payload = await error.context?.json?.().catch(() => null);
-        throw responseError(payload, error.context?.status);
-      }
-      return data;
+    const { data, error } = await client.functions.invoke("iris", { body });
+    if (error) {
+      const payload = await error.context?.json?.().catch(() => null);
+      throw responseError(payload, error.context?.status);
     }
-    const { data, error } = await client.auth.getSession();
-    if (error || !data?.session?.access_token) throw responseError(null, 401);
-    let response;
-    try {
-      response = await fetch("http://127.0.0.1:8787/functions/v1/iris", {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify(body),
-      });
-    } catch {
-      throw new Error("The local I.R.I.S. backend is unreachable. Run node supabase/functions/iris/local.mjs and leave it running.");
-    }
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) throw responseError(payload, response.status);
-    return payload;
+    return data;
   }
 
   async function run(action, question) {
