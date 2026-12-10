@@ -24,7 +24,7 @@ window.openFormalReports = async function (director = false) {
   let courses, reports, selected, archived = false, busy = false;
   async function rpc(action, params = {}) {
     const sb = window.FlashBackend?.supabase;
-    if (!sb) throw new Error("Database connection is not ready.");
+    if (!sb) throw new Error("Attendance service is not ready.");
     const { data, error } = await sb.rpc("manage_attendance_report", {action, params});
     if (error) throw error;
     return data;

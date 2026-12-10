@@ -608,6 +608,73 @@
           justify-content: center;
         }
       }
+      @media (max-width: 600px) {
+        .side {
+          width: 58px;
+          padding: 14px 6px;
+        }
+        .side .nav a,
+        .me {
+          min-height: 46px;
+        }
+        .main {
+          padding: 18px 12px 34px;
+        }
+        .head {
+          gap: 10px;
+          margin-bottom: 18px;
+        }
+        .head h1 {
+          font-size: 27px;
+        }
+        .head p {
+          font-size: 13px;
+        }
+        .panel.pad {
+          padding: 16px;
+        }
+        .checkin-grid {
+          gap: 14px;
+        }
+        .mode-tabs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .mode-btn {
+          justify-content: center;
+          padding: 10px 8px;
+          font-size: 12px;
+        }
+        .qr-stage,
+        .cam-stage {
+          padding: 14px 10px;
+        }
+        .qr-stage video,
+        .cam-stage video {
+          width: 100%;
+          max-width: 100%;
+          border-radius: 10px;
+        }
+        .qr-stage > .btn,
+        .cam-stage > .btn {
+          width: 100%;
+        }
+        .qr-box#scanTabQrBox {
+          width: min(180px, 70vw) !important;
+          height: min(180px, 70vw) !important;
+        }
+        .live-qr-card {
+          gap: 14px;
+          padding: 16px;
+        }
+        .live-qr-card .qr-box {
+          margin-inline: auto;
+        }
+        .log-item {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
     </style>
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
@@ -934,7 +1001,7 @@
           checkinFeedback = {
             type: "bad",
             title: "Backend Unavailable",
-            msg: "Supabase or attendance service is not ready yet. Please refresh and try again.",
+            msg: "Attendance service is not ready yet. Please refresh and try again.",
           };
           return true;
         }
@@ -961,7 +1028,7 @@
           checkinFeedback = {
             type: "bad",
             title: "Student Account Not Found",
-            msg: "Could not identify your student account in Supabase users. Please sign in again.",
+            msg: "Could not identify your student account. Please sign in again.",
           };
           return true;
         }
@@ -990,8 +1057,8 @@
         if (result?.error) {
           checkinFeedback = {
             type: "bad",
-            title: "Check-In Not Saved to Database",
-            msg: result.error,
+            title: "Check-In Not Saved",
+            msg: "We could not save your attendance. Please try again.",
           };
           return true;
         }
@@ -1030,8 +1097,8 @@
 
         checkinFeedback = {
           type: "ok",
-          title: `Saved to Database (${statusLabel})`,
-          msg: `${studentName} recorded in attendance_logs as ${statusLabel} via ${dbMode}.`,
+          title: `Attendance Recorded (${statusLabel})`,
+          msg: `${studentName}'s attendance was recorded as ${statusLabel} via ${dbMode}.`,
         };
         return true;
       }
@@ -1126,7 +1193,7 @@
 
             idScanLocked = true;
             if (statusEl) {
-              statusEl.textContent = "QR detected! Saving attendance to database...";
+              statusEl.textContent = "QR detected! Saving attendance...";
             }
             const recorded = await validateAndRecordQr(
               qrData,
@@ -1289,7 +1356,7 @@
           console.error("Failed to load student enrolled classes:", err);
           enrolledError =
             err?.message ||
-            "Could not load your enrolled classes from Supabase.";
+            "Could not load your enrolled classes. Please try again.";
         } finally {
           loadingEnrolled = false;
           await refreshStudentSession();
@@ -1368,7 +1435,7 @@
         if (loadingEnrolled) {
           return `
             <div class="panel pad">
-              <p style="margin:0;color:var(--muted)">Loading your enrolled classes from Supabase...</p>
+              <p style="margin:0;color:var(--muted)">Loading your enrolled classes...</p>
             </div>
           `;
         }
@@ -1578,7 +1645,7 @@
         } catch (err) {
           console.error("Failed to load student attendance records:", err);
           recordsError =
-            err?.message || "Could not load attendance records from database.";
+            "Could not load attendance records. Please try again.";
         } finally {
           loadingRecords = false;
           if (currentView === "records") {
@@ -1677,9 +1744,9 @@
           ].filter(Boolean);
 
           const statusBanner = loadingRecords
-            ? `<div class="note info"><b>Syncing Attendance Records</b><span>Loading records from database...</span></div>`
+            ? `<div class="note info"><b>Syncing Attendance Records</b><span>Loading records...</span></div>`
             : recordsError
-              ? `<div class="note bad"><b>Database Sync Notice</b><span>${esc(recordsError)}</span></div>`
+              ? `<div class="note bad"><b>Attendance Sync Notice</b><span>${esc(recordsError)}</span></div>`
               : "";
 
           setTimeout(() => {
@@ -1763,6 +1830,11 @@
               `
               : `
                 <div class="qr-stage">
+                  <div class="live-qr-card" style="width:100%;max-width:440px;grid-template-columns:1fr;gap:10px;margin:0;padding:16px;border-left:0;text-align:center">
+                    <span class="tag ok">Professor's Active Session QR</span>
+                    <div class="qr-box" id="scanTabQrBox" style="margin:0 auto;width:180px;height:180px"></div>
+                    <small style="color:var(--muted)">${activeSession ? `Same QR generated for ${esc(activeSession.course)}. It updates automatically while the session is active.` : "Waiting for your professor to start a session."}</small>
+                  </div>
                   <video id="idCamVideo" playsinline muted style="width:100%;max-width:440px"></video><button type="button" class="btn flash" onclick="startPhysicalIdQrCamera()">Open camera</button>
                   <small id="idCamStatus" role="status">Open the camera and scan the QR on your professor’s dashboard.</small>
                 </div>

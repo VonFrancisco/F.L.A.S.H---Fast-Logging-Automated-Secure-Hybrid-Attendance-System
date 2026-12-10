@@ -89,6 +89,7 @@
       .app {
         display: flex;
         height: 100vh;
+        min-height: 100dvh;
       }
       .side {
         width: 252px;
@@ -207,6 +208,7 @@
       }
       .main {
         flex: 1;
+        min-width: 0;
         overflow-y: auto;
         padding: 34px 44px 56px;
       }
@@ -1156,7 +1158,7 @@
       .modal {
         background: #fff;
         border-radius: 26px;
-        max-width: 470px;
+        max-width: 680px;
         width: 100%;
         padding: 32px;
         animation: pop 0.2s;
@@ -1174,6 +1176,11 @@
       .export-modal {
         max-height: calc(100vh - 40px);
         overflow-y: auto;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 24px 70px rgba(8, 20, 75, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        -webkit-backdrop-filter: blur(22px) saturate(145%);
+        backdrop-filter: blur(22px) saturate(145%);
       }
       .export-modal h3 {
         font-size: 22px;
@@ -1181,6 +1188,20 @@
       }
       .export-modal .sub {
         text-align: left;
+      }
+      .export-modal form > label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0 0 18px;
+        white-space: nowrap;
+      }
+      .export-modal form > label select {
+        width: 180px;
+        flex: 0 0 180px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.58);
       }
       .export-period-grid {
         display: grid;
@@ -1199,6 +1220,7 @@
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
+        background: rgba(255, 255, 255, 0.42);
       }
       .export-period-option input {
         accent-color: var(--ultra);
@@ -1231,16 +1253,17 @@
       }
       .export-modal-actions {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: flex-end;
         gap: 8px;
         margin-top: 22px;
       }
       .export-modal-actions .btn {
         flex: 0 1 auto;
-        max-width: 100%;
-        white-space: normal;
-        overflow-wrap: anywhere;
+        min-width: 0;
+        max-width: none;
+        padding-inline: 16px;
+        white-space: nowrap;
       }
       .export-modal-actions .btn i { flex-shrink: 0; }
       .modal .sub {
@@ -1464,11 +1487,25 @@
         .main { padding: 20px 14px 32px; }
         .head { align-items: flex-start; flex-direction: column; gap: 14px; }
         .head .right { width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+        .head .right > * { max-width: 100%; }
+        .head h1 { font-size: 28px; }
         .slot { grid-template-columns: 1fr; gap: 12px; }
-        .modal { width: min(100%, 520px); max-height: calc(100dvh - 24px); padding: 22px 16px; }
+        .modal { width: min(calc(100% - 24px), 680px); max-height: calc(100dvh - 24px); padding: 22px 24px; }
         .chart-toolbar, .chart-modes { flex-wrap: wrap; }
-        .ledger { grid-template-columns: 1fr 1fr; }
-        .export-modal-actions { flex-direction: column; }
+        .ledger { grid-template-columns: 1fr; }
+        .ledger > div,
+        .ledger > div:nth-child(odd) { border-left: 0; border-top: 1px solid var(--line); }
+        .ledger > div:first-child { border-top: 0; }
+        .ledger b { font-size: 36px; }
+        .stage { padding: 22px 18px; border-radius: 20px; }
+        .stagebody { gap: 22px; margin: 22px 0; }
+        .dg { width: 56px; height: 82px; font-size: 52px; }
+        .colon { font-size: 42px; }
+        .ticket { margin-inline: auto; }
+        .export-period-grid,
+        .export-period-fields { grid-template-columns: 1fr; }
+        .export-modal-actions { gap: 6px; }
+        .export-modal-actions .btn { width: auto; font-size: 14px; padding-inline: 12px; }
       }
     </style>
       <link rel="stylesheet" href="resources/dashboard-brand.css" />

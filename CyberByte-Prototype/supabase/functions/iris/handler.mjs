@@ -163,7 +163,7 @@ export function createIrisHandler({ supabaseUrl, supabaseKey, geminiKey, fetcher
       }
       if (!user.ok) {
         logFailure(stage, "auth_unavailable", { status: user.status });
-        return unavailable("auth_unavailable", "I.R.I.S. could not reach Supabase Auth. Try again shortly.");
+        return unavailable("auth_unavailable", "I.R.I.S. could not reach the attendance service. Try again shortly.");
       }
       stage = "attendance";
       const response = await fetcher(`${supabaseUrl}/rest/v1/rpc/iris_attendance_context`, {
@@ -177,7 +177,7 @@ export function createIrisHandler({ supabaseUrl, supabaseKey, geminiKey, fetcher
         if (response.status === 400 && code === "PT400") return json({ message: "Choose a date within the past year." }, 400);
         if (code === "PGRST202" || code === "42883" || response.status === 404) {
           logFailure(stage, "attendance_rpc_missing", { status: response.status });
-          return unavailable("attendance_rpc_missing", "The I.R.I.S. attendance function is missing. Apply the I.R.I.S. SQL migration in Supabase.");
+          return unavailable("attendance_rpc_missing", "The I.R.I.S. attendance service is unavailable. Try again shortly.");
         }
         logFailure(stage, "attendance_query_failed", { status: response.status });
         return unavailable("attendance_query_failed", "I.R.I.S. could not load attendance statistics. Check the backend logs.");
@@ -185,7 +185,7 @@ export function createIrisHandler({ supabaseUrl, supabaseKey, geminiKey, fetcher
       data = await response.json();
     } catch (error) {
       logFailure(stage, error.name === "TimeoutError" ? "upstream_timeout" : "upstream_connection_failed");
-      return unavailable("supabase_unavailable", "I.R.I.S. could not reach Supabase. Check the backend connection.");
+      return unavailable("supabase_unavailable", "I.R.I.S. could not reach the attendance service. Try again shortly.");
     }
 
     const intent = input.action === "ask" ? interpretQuestion(input.question) : { grain: "all" };

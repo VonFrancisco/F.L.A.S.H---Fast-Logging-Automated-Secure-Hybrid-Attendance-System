@@ -1224,7 +1224,7 @@
         } catch (err) {
           console.error("Failed to load faculty classes/students:", err);
           classesError =
-            err?.message || "Could not load classes from Supabase.";
+            "Could not load classes. Please try again.";
         } finally {
           loadingClasses = false;
           if (role === "faculty" && ["home", "archive"].includes(view)) {
@@ -1311,7 +1311,7 @@
         const btn = $("#createClassBtn");
         if (!sb || !facultyId) {
           if (feedback) {
-            feedback.innerHTML = `<div class="note bad"><b>Backend unavailable</b><span>Supabase client or faculty ID is missing.</span></div>`;
+            feedback.innerHTML = `<div class="note bad"><b>Service unavailable</b><span>Please refresh and try again.</span></div>`;
           }
           return;
         }
@@ -1351,7 +1351,7 @@
         } catch (err) {
           console.error("Error creating class:", err);
           if (feedback) {
-            feedback.innerHTML = `<div class="note bad"><b>Could not create class</b><span>${esc(err?.message || "Database error")}</span></div>`;
+            feedback.innerHTML = `<div class="note bad"><b>Could not create class</b><span>Please check the details and try again.</span></div>`;
           }
           if (btn) {
             btn.disabled = false;
@@ -1689,7 +1689,7 @@
         reportDbError = "";
         const tbody = $("#reportTableBody");
         if (tbody && !reportLoadedFromDb) {
-          tbody.innerHTML = `<tr class="report-empty-row"><td colspan="4">Loading class attendance reports from database...</td></tr>`;
+          tbody.innerHTML = `<tr class="report-empty-row"><td colspan="4">Loading class attendance reports...</td></tr>`;
         }
         try {
           if (!dbCourses.length) {
@@ -2406,7 +2406,7 @@
           await loadFacultyClassesAndStudents();
           if (view === "archive") go("archive");
         } catch (error) {
-          modal(`<h3>Class was not deleted</h3><p class="sub">${esc(error.message || "Database error")}</p><button class="btn full" onclick="closeModal()">Close</button>`);
+          modal(`<h3>Class was not deleted</h3><p class="sub">Please try again.</p><button class="btn full" onclick="closeModal()">Close</button>`);
         }
       }
 
@@ -2426,7 +2426,7 @@
 
       function renderFacultyClassesList(activeSession) {
         if (loadingClasses) {
-          return `<div class="panel pad"><p style="margin:0;color:var(--muted)">Loading classes from database...</p></div>`;
+          return `<div class="panel pad"><p style="margin:0;color:var(--muted)">Loading classes...</p></div>`;
         }
         if (classesError) {
           return `<div class="panel pad"><div class="note bad" style="margin:0"><b>Could not load classes</b><span>${esc(classesError)}</span></div></div>`;

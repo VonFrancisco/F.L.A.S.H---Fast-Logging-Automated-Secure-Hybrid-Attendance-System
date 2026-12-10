@@ -135,7 +135,7 @@ window.FlashIris = (() => {
 
   function responseError(payload, status) {
     if (status === 401) return new Error(payload?.message || "Your session has expired. Sign in again to use I.R.I.S.");
-    if (status === 404) return new Error("The I.R.I.S. Edge Function is not deployed to this Supabase project.");
+    if (status === 404) return new Error("The I.R.I.S. attendance service is unavailable.");
     if (payload?.message) return new Error(payload.message + (payload.requestId ? ` (Request ${payload.requestId})` : ""));
     return new Error("I.R.I.S. could not complete the request. Check the backend logs.");
   }

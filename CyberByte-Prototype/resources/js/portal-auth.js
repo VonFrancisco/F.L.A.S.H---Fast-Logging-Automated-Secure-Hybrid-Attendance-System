@@ -231,7 +231,7 @@ window.FlashAuth = (() => {
           await supabase.auth.signOut();
           clear();
           status.textContent =
-            'This email is not registered in the F.L.A.S.H. database. Contact your administrator.';
+            'This email is not registered in F.L.A.S.H. Contact your administrator.';
           isSubmitting = false;
           submitBtn.disabled = false;
           return;
