@@ -1016,13 +1016,13 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
+      <link rel="stylesheet" href="resources/dashboard-brand.css" />
   </head>
   <body>
     <div class="app" id="app">
       <aside class="side">
         <div class="logo">
-          <span class="bolt"><i class="ph-fill ph-lightning"></i></span
-          ><span>F.L.A.S.H.</span>
+          <img class="dashboard-logo" src="resources/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
         </div>
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div class="me">
@@ -2401,21 +2401,8 @@
         if (!confirmed) return;
         try {
           const sb = getSupabaseClient();
-          const { data: sessions, error: sessionError } = await sb
-            .from("class_sessions").select("session_id").eq("course_id", courseId);
-          if (sessionError) throw sessionError;
-          const sessionIds = (sessions || []).map((row) => row.session_id).filter(Boolean);
-          if (sessionIds.length) {
-            const { error: logsError } = await sb.from("attendance_logs").delete().in("session_id", sessionIds);
-            if (logsError) throw logsError;
-            const { error: sessionsDeleteError } = await sb.from("class_sessions").delete().in("session_id", sessionIds);
-            if (sessionsDeleteError) throw sessionsDeleteError;
-          }
-          const { error: enrollError } = await sb.from("course_enrollments").delete().eq("course_id", courseId);
-          if (enrollError) throw enrollError;
-          const { error: courseError } = await sb.from("courses").delete()
-            .eq("course_id", courseId).eq("faculty_id", facultyProfile?.user_id || user.id);
-          if (courseError) throw courseError;
+          const { error } = await sb.rpc("delete_archived_class", { p_course_id: String(courseId) });
+          if (error) throw error;
           await loadFacultyClassesAndStudents();
           if (view === "archive") go("archive");
         } catch (error) {

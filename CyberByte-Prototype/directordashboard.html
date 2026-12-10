@@ -1231,10 +1231,18 @@
       }
       .export-modal-actions {
         display: flex;
+        flex-wrap: wrap;
         justify-content: flex-end;
         gap: 8px;
         margin-top: 22px;
       }
+      .export-modal-actions .btn {
+        flex: 0 1 auto;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .export-modal-actions .btn i { flex-shrink: 0; }
       .modal .sub {
         text-align: center;
         color: var(--muted);
@@ -1463,13 +1471,13 @@
         .export-modal-actions { flex-direction: column; }
       }
     </style>
+      <link rel="stylesheet" href="resources/dashboard-brand.css" />
   </head>
   <body>
     <div class="app" id="app">
       <aside class="side">
         <div class="logo">
-          <span class="bolt"><i class="ph-fill ph-lightning"></i></span
-          ><span>F.L.A.S.H.</span>
+          <img class="dashboard-logo" src="resources/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
         </div>
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div class="me">

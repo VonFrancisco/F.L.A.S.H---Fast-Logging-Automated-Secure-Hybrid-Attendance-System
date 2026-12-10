@@ -1,0 +1,26 @@
+/* Shared dashboard presentation, aligned with the sign-in palette. */
+:root {
+  --ultra: #004b8d;
+  --ultra-2: #003b70;
+  --deep: #062b50;
+  --canvas: #faf8f3;
+  --line: #e7e4dc;
+  --ink: #062b50;
+  --muted: #687089;
+}
+.main {
+  background: linear-gradient(rgba(250,248,243,.93), rgba(250,248,243,.93)),
+    url('apc-campus.png') center / cover;
+}
+.side {
+  background: linear-gradient(155deg, #004b8d 0%, #062b50 72%);
+}
+.logo .dashboard-logo {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+}
+.nav a.on { color: #004b8d; }
