@@ -26,6 +26,7 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
+    <link rel="stylesheet" href="resources/formal-reports.css" />
     <style>
       :root {
         --ultra: #2a3fff;
@@ -840,6 +841,12 @@
       .meeting-day input, .auto-start input { width: 16px !important; height: 16px; margin: 0; accent-color: var(--ultra); }
       .class-form .form-section { display: grid; gap: 14px; padding-top: 4px; }
       .class-form .form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 4px; }
+      .archive-card { display: grid; grid-template-columns: minmax(260px, 1.2fr) minmax(150px, 1fr) auto; align-items: center; gap: 18px; margin-bottom: 12px; }
+      .archive-card h3, .archive-card p { margin: 0; }
+      .archive-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      @media (max-width: 900px) {
+        .archive-card { grid-template-columns: 1fr; gap: 10px; }
+      }
       .roster-pills {
         display: flex;
         flex-direction: column;
@@ -987,8 +994,26 @@
       .logout-menu a:hover {
         background: #fde4e7;
       }
+      @media (max-width: 600px) {
+        body { overflow-x: hidden; }
+        .main { padding: 20px 14px 32px; }
+        .head { align-items: flex-start; flex-direction: column; gap: 14px; }
+        .head .right { width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+        .slot { grid-template-columns: 1fr; gap: 12px; }
+        .slot-actions, .archive-actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+        .slot-actions .btn, .archive-actions .btn { width: 100%; }
+        .report-filters { align-items: stretch; flex-direction: column; }
+        .report-filters label, .report-filters select { width: 100%; }
+        .report-table { overflow-x: auto; }
+        .modal { width: min(100%, 520px); max-height: calc(100dvh - 24px); padding: 22px 16px; }
+        .modal h3 { font-size: 22px; }
+        .meeting-days { grid-template-columns: repeat(2, 1fr); }
+        .class-form .form-actions { grid-template-columns: 1fr; }
+        .stage, .session { grid-template-columns: 1fr; }
+        .roster { min-width: 0; }
+      }
     </style>
-    <script src="resources/node_modules/qrcodejs/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
   </head>
@@ -2037,7 +2062,7 @@
             : DEFAULT_COURSE;
 
           const current = readSharedSession();
-          if (current && current.end > Date.now()) {
+          if (current?.dbSessionId && current.end > Date.now()) {
             S.set(current);
             lastTk = -1;
             go("session");
@@ -2120,7 +2145,7 @@
         if (!container) return;
         if (!window.QRCode) {
           container.textContent =
-            "QR generator unavailable. Check the local qrcodejs file.";
+            "QR generator unavailable. Refresh and check your connection.";
           return;
         }
         try {
@@ -2216,7 +2241,7 @@
         $("#tbar").style.width = (1 - left / sessionLength) * 100 + "%";
         const elapsed = Date.now() - s.start;
         const token = Math.floor(elapsed / TOKEN_MS);
-        if (token !== lastTk) {
+        if (token !== lastTk || !$("#qr").hasChildNodes()) {
           lastTk = token;
           renderQr(s, token);
         }
@@ -2348,6 +2373,41 @@
         }
       }
 
+      async function permanentlyDeleteClass(courseId) {
+        if (!courseId) return;
+        const confirmed = await new Promise((resolve) => {
+          window.resolvePermanentDelete = (value) => {
+            delete window.resolvePermanentDelete;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-class-title"><h3 id="delete-class-title">Permanently delete class?</h3><p class="sub">This removes the class, enrolled students, sessions, and attendance records. This cannot be undone.</p><div class="form-actions"><button type="button" class="btn ghost full" onclick="resolvePermanentDelete(false)">Cancel</button><button type="button" class="btn bad full" onclick="resolvePermanentDelete(true)">Delete permanently</button></div></div>`);
+        });
+        if (!confirmed) return;
+        try {
+          const sb = getSupabaseClient();
+          const { data: sessions, error: sessionError } = await sb
+            .from("class_sessions").select("session_id").eq("course_id", courseId);
+          if (sessionError) throw sessionError;
+          const sessionIds = (sessions || []).map((row) => row.session_id).filter(Boolean);
+          if (sessionIds.length) {
+            const { error: logsError } = await sb.from("attendance_logs").delete().in("session_id", sessionIds);
+            if (logsError) throw logsError;
+            const { error: sessionsDeleteError } = await sb.from("class_sessions").delete().in("session_id", sessionIds);
+            if (sessionsDeleteError) throw sessionsDeleteError;
+          }
+          const { error: enrollError } = await sb.from("course_enrollments").delete().eq("course_id", courseId);
+          if (enrollError) throw enrollError;
+          const { error: courseError } = await sb.from("courses").delete()
+            .eq("course_id", courseId).eq("faculty_id", facultyProfile?.user_id || user.id);
+          if (courseError) throw courseError;
+          await loadFacultyClassesAndStudents();
+          if (view === "archive") go("archive");
+        } catch (error) {
+          modal(`<h3>Class was not deleted</h3><p class="sub">${esc(error.message || "Database error")}</p><button class="btn full" onclick="closeModal()">Close</button>`);
+        }
+      }
+
       async function reviewArchive(courseId) {
         const {data, error} = await getSupabaseClient().from("class_sessions")
           .select("started_at, attendance_logs(status)").eq("course_id", courseId)
@@ -2414,9 +2474,10 @@
         const s = S.get();
         if (v === "archive") return head("Archived classes", "Past classes and their attendance sessions.",
           '<button class="btn ghost" onclick="go(\'home\')">My Classes</button>') +
-          (archivedCourses.map(course => `<article class="panel pad"><h3>${esc(course.course_code)} · ${esc(course.course_name)}</h3>
-          <p>${esc(courseSchedule(course))}</p><button class="btn ghost" onclick="reviewArchive('${esc(course.course_id)}')">Review sessions</button>
-          <button class="btn ghost" onclick="setArchived('${esc(course.course_id)}', false)">Restore class</button></article>`).join("") || '<div class="panel pad">No archived classes.</div>');
+          (archivedCourses.map(course => `<article class="panel pad archive-card"><h3>${esc(course.course_code)} · ${esc(course.course_name)}</h3>
+          <p>${esc(courseSchedule(course))}</p><div class="archive-actions"><button class="btn ghost" onclick="reviewArchive('${esc(course.course_id)}')">Review sessions</button>
+          <button class="btn ghost" onclick="setArchived('${esc(course.course_id)}', false)">Restore class</button>
+          <button class="btn bad" onclick="permanentlyDeleteClass('${esc(course.course_id)}')">Delete permanently</button></div></article>`).join("") || '<div class="panel pad">No archived classes.</div>');
         if (v === "home")
           return (
             head(
@@ -2445,8 +2506,8 @@
             `<div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
 <div class="top"><h2>Check-in is open</h2><span class="tag">Closes automatically</span></div>
 <div class="stagebody"><div><div class="timer" id="timer" role="timer" aria-label="Time remaining"><span class="dg">3</span><span class="dg">0</span><span class="colon">:</span><span class="dg">0</span><span class="dg">0</span></div>
-<p class="tnote">Session timer and rotating check-in QR code.</p><div class="bar"><i id="tbar"></i></div></div>
-<div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
+<p class="tnote">Scan the session QR to check in.</p><div class="bar"><i id="tbar"></i></div></div>
+<div class="ticket"><div id="qr"></div><small>Valid until the session ends</small><div class="bar"><i id="kbar"></i></div></div></div>
 <button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
 <aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${S.get()?.capacity ?? 0}</span></div><small class="roster-note">Attendance check-ins appear here when recorded.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
           );

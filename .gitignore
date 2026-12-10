@@ -1,0 +1,6 @@
+# Local Edge Function secrets
+/supabase/functions/.env
+/supabase/functions/.env.*
+!/supabase/functions/.env.example
+/supabase/.temp/
+/supabase/.branches/
