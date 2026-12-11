@@ -17,7 +17,7 @@ Use Node.js 22 or newer. Run the terminal commands from the repository root, whi
 4. Open `CyberByte-Prototype` itself as the VS Code folder and start Live Server from `index.html`. This keeps the backend secret file outside the served folder. Alternatively, run these commands in a second terminal.
 
    ```powershell
-   npm.cmd ci --prefix CyberByte-Prototype/resources
+   npm.cmd ci --prefix CyberByte-Prototype/project-files
    npx.cmd --yes http-server CyberByte-Prototype -p 8080
    ```
 

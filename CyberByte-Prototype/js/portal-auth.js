@@ -110,6 +110,16 @@ window.FlashAuth = (() => {
     return account;
   }
 
+  function watchSessionRevocation() {
+    const sb = window.FlashBackend?.supabase;
+    if (!sb?.auth || !read() || location.pathname.endsWith('index.html')) return;
+    sb.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_OUT' || !read()) return;
+      clear();
+      location.replace('index.html?session=revoked');
+    });
+  }
+
   document.addEventListener('click', (event) => {
     if (event.target.closest('.logout-menu a')) {
       event.preventDefault();
@@ -170,6 +180,10 @@ window.FlashAuth = (() => {
     if (new URLSearchParams(location.search).has('timeout')) {
       status.textContent =
         'Session expired after 15 minutes of inactivity. Sign in again to continue.';
+    }
+    if (new URLSearchParams(location.search).has('session')) {
+      status.textContent =
+        'This account was signed in on another device. Sign in again to continue here.';
     }
 
     try {
@@ -259,6 +273,22 @@ window.FlashAuth = (() => {
           return;
         }
 
+        // Keep one active account session at a time. Supabase preserves the
+        // session that just signed in and revokes sessions on other devices.
+        const { error: otherSessionsError } = await supabase.auth.signOut({
+          scope: 'others'
+        });
+        if (otherSessionsError) {
+          console.error('Could not close other account sessions:', otherSessionsError);
+          await supabase.auth.signOut();
+          clear();
+          status.textContent =
+            'Could not secure this account session. Please try signing in again.';
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          return;
+        }
+
         const studentRecord = Array.isArray(profile.shs_students)
           ? profile.shs_students[0]
           : profile.shs_students;
@@ -292,6 +322,9 @@ window.FlashAuth = (() => {
       }
     });
   });
+
+  window.addEventListener('load', watchSessionRevocation);
+  setTimeout(watchSessionRevocation, 0);
 
   return { read, requireRole, logout };
 })();

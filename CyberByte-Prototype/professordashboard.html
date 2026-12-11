@@ -26,7 +26,7 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
-    <link rel="stylesheet" href="resources/formal-reports.css" />
+    <link rel="stylesheet" href="css/formal-reports.css" />
     <style>
       :root {
         --ultra: #2a3fff;
@@ -1014,15 +1014,15 @@
       }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="resources/js/portal-auth.js"></script>
-    <script src="resources/js/idle-timeout.js" defer></script>
-      <link rel="stylesheet" href="resources/dashboard-brand.css" />
+    <script src="js/portal-auth.js"></script>
+    <script src="js/idle-timeout.js" defer></script>
+      <link rel="stylesheet" href="css/dashboard-brand.css" />
   </head>
   <body>
     <div class="app" id="app">
       <aside class="side">
         <div class="logo">
-          <img class="dashboard-logo" src="resources/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
+          <img class="dashboard-logo" src="pic/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
         </div>
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div class="me">
@@ -2550,8 +2550,8 @@
 
       async function initFlashBackendModule() {
         try {
-          const supabaseUrl = resolveLocalModuleUrl("./resources/js/supabase.js");
-          const serviceUrl = resolveLocalModuleUrl("./resources/js/attendance-service.js");
+          const supabaseUrl = resolveLocalModuleUrl("./js/supabase.js");
+          const serviceUrl = resolveLocalModuleUrl("./js/attendance-service.js");
           if (!supabaseUrl || !serviceUrl) {
             return;
           }
@@ -2614,5 +2614,5 @@
         });
       })();
     </script>
-  <script src="resources/js/formal-reports.js"></script></body>
+  <script src="js/formal-reports.js"></script></body>
 </html>

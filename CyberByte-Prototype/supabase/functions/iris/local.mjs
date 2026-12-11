@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { parseEnv } from "node:util";
-import { supabaseUrl, supabaseKey } from "../../../CyberByte-Prototype/resources/js/supabase-config.mjs";
+import { supabaseUrl, supabaseKey } from "../../../js/supabase-config.mjs";
 import { createIrisHandler } from "./handler.mjs";
 import { generateContent, keyConfigured, MODEL, providerFailure } from "./gemini.mjs";
 

@@ -174,7 +174,7 @@
         <section class="login-shell" aria-label="F.L.A.S.H. sign in">
             <aside class="brand-panel">
                 <div class="brand">
-                    <img class="login-apc-seal" src="resources/assets/images/apc-seal.png" alt="Asia Pacific College seal" width="64" height="64">
+                    <img class="login-apc-seal" src="pic/apc-seal.png" alt="Asia Pacific College seal" width="64" height="64">
                     <div class="brand-name">F.L.A.S.H.</div>
                 </div>
                 <div class="brand-copy">
@@ -198,7 +198,7 @@
                     <form id="loginForm">
                         <label class="field"><span class="field-label">Email</span><input id="credential" name="email" type="email" autocomplete="username" placeholder="name@student.apc.edu.ph" required></label>
                         <label class="field"><span class="field-label">Password</span><span class="input-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" id="togglePassword" type="button" aria-label="Show password">Show</button></span></label>
-                        <div class="form-options">Access lasts for this browser session</div>
+                        <div class="form-options">Only one device can be active for this account</div>
                         <button class="submit-button" type="submit">Sign in as Student</button>
                         <p class="status" id="status" role="status" aria-live="polite"></p>
                     </form>
@@ -208,9 +208,8 @@
         </section>
     </main>
 
-    <!-- Adjust path if supabase.js / attendance-service.js are placed in resources/js/ instead of ../ -->
 <script type="module">
-  import { supabase } from './resources/js/supabase.js';
+  import { supabase } from './js/supabase.js';
   import {
     getUserSessionProfile,
     getFacultyCourses,
@@ -218,7 +217,7 @@
     submitStudentCheckin,
     closeClassSession,
     getDirectorOverviewStats
-  } from './resources/js/attendance-service.js';
+  } from './js/attendance-service.js';
 
   window.FlashBackend = {
     supabase,
@@ -231,6 +230,6 @@
   };
   window.dispatchEvent(new Event('flash-backend-ready'));
 </script>
-    <script src="resources/js/portal-auth.js" defer></script>
+    <script src="js/portal-auth.js" defer></script>
 </body>
 </html>

@@ -26,8 +26,8 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
-    <link rel="stylesheet" href="resources/formal-reports.css" />
-    <link rel="stylesheet" href="resources/iris.css" />
+    <link rel="stylesheet" href="css/formal-reports.css" />
+    <link rel="stylesheet" href="css/iris.css" />
     <style>
       :root {
         --ultra: #2a3fff;
@@ -1508,13 +1508,13 @@
         .export-modal-actions .btn { width: auto; font-size: 14px; padding-inline: 12px; }
       }
     </style>
-      <link rel="stylesheet" href="resources/dashboard-brand.css" />
+      <link rel="stylesheet" href="css/dashboard-brand.css" />
   </head>
   <body>
     <div class="app" id="app">
       <aside class="side">
         <div class="logo">
-          <img class="dashboard-logo" src="resources/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
+          <img class="dashboard-logo" src="pic/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
         </div>
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div class="me">
@@ -1528,7 +1528,7 @@
       <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="resources/js/portal-auth.js"></script>
+    <script src="js/portal-auth.js"></script>
     <script>
       const $ = (s) => document.querySelector(s),
         VIEWS = {};
@@ -2671,13 +2671,13 @@
     </script>
 
     <script type="module">
-      import { supabase } from "./resources/js/supabase.js";
-      import { getDirectorOverviewStats } from "./resources/js/attendance-service.js";
+      import { supabase } from "./js/supabase.js";
+      import { getDirectorOverviewStats } from "./js/attendance-service.js";
 
       window.FlashBackend = { supabase, getDirectorOverviewStats };
       void loadDirectorData();
     </script>
-  <script src="resources/js/formal-reports.js"></script>
-  <script src="resources/js/iris.js"></script>
+  <script src="js/formal-reports.js"></script>
+  <script src="js/iris.js"></script>
   </body>
 </html>

@@ -676,17 +676,17 @@
         }
       }
     </style>
-    <script src="resources/js/portal-auth.js"></script>
-    <script src="resources/js/idle-timeout.js" defer></script>
+    <script src="js/portal-auth.js"></script>
+    <script src="js/idle-timeout.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-      <link rel="stylesheet" href="resources/dashboard-brand.css" />
+      <link rel="stylesheet" href="css/dashboard-brand.css" />
   </head>
   <body>
     <div class="app" id="app">
       <aside class="side">
         <div class="logo">
-          <img class="dashboard-logo" src="resources/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
+          <img class="dashboard-logo" src="pic/apc-logo.png" alt="Asia Pacific College" /><span>F.L.A.S.H.</span>
         </div>
         <nav class="nav" id="nav" aria-label="Student Navigation">
           <a href="#classes" data-v="classes" class="on">
@@ -2060,12 +2060,12 @@
       })();
     </script>
     <script type="module">
-      import { supabase } from "./resources/js/supabase.js";
+      import { supabase } from "./js/supabase.js";
       import {
         getUserSessionProfile,
         submitStudentCheckin,
         classifyLocation,
-      } from "./resources/js/attendance-service.js";
+      } from "./js/attendance-service.js";
 
       window.FlashBackend = {
         supabase,

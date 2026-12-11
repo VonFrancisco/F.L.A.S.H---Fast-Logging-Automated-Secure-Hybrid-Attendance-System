@@ -10,7 +10,7 @@
 }
 .main {
   background: linear-gradient(rgba(250,248,243,.93), rgba(250,248,243,.93)),
-    url('apc-campus.png') center / cover;
+    url('../pic/apc-campus.png') center / cover;
 }
 .side {
   background: linear-gradient(155deg, #004b8d 0%, #062b50 72%);

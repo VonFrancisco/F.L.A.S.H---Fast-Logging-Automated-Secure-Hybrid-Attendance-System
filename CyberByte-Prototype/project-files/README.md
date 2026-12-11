@@ -4,7 +4,7 @@ The professor and student pages share a temporary attendance session through bro
 
 ## Open the demo
 
-1. If `resources/node_modules` is missing, install Node.js 18 or newer and run `npm.cmd install` from the `resources` folder. This installs the QR generator and decoder; it does not start a server.
+1. If `project-files/node_modules` is missing, install Node.js 18 or newer and run `npm.cmd install --prefix project-files` from the project root. This installs the QR generator and decoder; it does not start a server.
 2. Open `index.html` in a browser and sign in as a professor. Use a second tab to open the same `index.html` and sign in as a student.
 3. In the professor tab, start a session. In the student tab, open **Scan QR / ID**. **Mobile App** requires the professor's current QR (scanned or uploaded) and validates it before checking location. **Webcam (ID)** sends the student's geofence status directly to the active professor session without scanning a QR. Both paths add or update the student's live-roster row with a check-in time.
 4. The professor's live roster updates from browser storage. **Verify Campus Location** and check-in times are shown only in that roster.
@@ -19,7 +19,8 @@ The professor and student pages share a temporary attendance session through bro
 ## Project layout
 
 - Project root — login and role dashboard HTML files
-- `resources/` — npm manifests, dependencies, shared JavaScript, and image assets
-- `resources/js/` — shared authentication, timeout, and attendance report data
-- `resources/assets/images/` — image assets
+- `css/` — shared stylesheets
+- `js/` — shared authentication, timeout, attendance, and I.R.I.S. frontend scripts
+- `pic/` — image assets
+- `supabase/` — database migrations, tests, and the complete I.R.I.S. backend
 - Dashboard styles remain inline in their HTML files; the old standalone stylesheet was unused.
