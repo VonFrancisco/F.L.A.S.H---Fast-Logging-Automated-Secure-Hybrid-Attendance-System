@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -26,6 +26,7 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
+<<<<<<< Updated upstream
     <style>
       :root {
         --ultra: #2a3fff;
@@ -1304,6 +1305,14 @@
     <script src="resources/node_modules/qrcodejs/qrcode.min.js"></script>
     <script src="resources/js/portal-auth.js"></script>
     <script src="resources/js/idle-timeout.js" defer></script>
+=======
+    <link rel="stylesheet" href="css/formal-reports.css" />
+        <link rel="stylesheet" href="dashboards%20css/professor-dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="js/portal-auth.js"></script>
+    <script src="js/idle-timeout.js" defer></script>
+      <link rel="stylesheet" href="css/dashboard-brand.css" />
+>>>>>>> Stashed changes
   </head>
   <body>
     <div class="app" id="app">
@@ -1377,14 +1386,17 @@
         role = null,
         view = null;
       const time = () =>
-        new Date().toLocaleTimeString([], {
+        new Date().toLocaleTimeString("en-PH", {
+          timeZone: "Asia/Manila",
           hour: "2-digit",
           minute: "2-digit",
+          second: "2-digit",
         });
       const currentDate = () =>
-        new Date().toLocaleDateString([], {
+        new Date().toLocaleDateString("en-PH", {
+          timeZone: "Asia/Manila",
           year: "numeric",
-          month: "short",
+          month: "long",
           day: "numeric",
         });
       setInterval(() => {
@@ -1395,9 +1407,532 @@
           .querySelectorAll(".today-date")
           .forEach((e) => (e.textContent = currentDate()));
       }, 1000);
+      const dashboardGreeting = () => {
+        const hour = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: "Asia/Manila" }).format(new Date()));
+        const period = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+        return `<span class="greeting-period">${period},</span> <span class="greeting-name">${user?.name || "User"}!</span>`;
+      };
       function head(t, sub, extra = "") {
-        return `<header class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="right">${extra}<span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span><span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span></div></header>`;
+        return `
+          <header class="head${t === "My Classes" ? " home-head" : ""}">
+            <div class="head-intro">
+              <img
+                class="mobile-header-logo"
+                src="pic/apc-logo.png"
+                alt="Asia Pacific College"
+              />
+              <div>
+                <p class="dashboard-greeting">${dashboardGreeting()}</p>
+                <h1>${t}</h1>
+                <p class="dashboard-subtitle">${sub}</p>
+              </div>
+            </div>
+            <div class="right">
+              ${extra}
+              <div class="date-time-row">
+                <span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span>
+                <span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span>
+              </div>
+            </div>
+          </header>
+        `;
       }
+<<<<<<< Updated upstream
+=======
+
+      // Live Supabase state for classes & seeded students
+      let facultyProfile = null;
+      let dbCourses = [];
+      let archivedCourses = [];
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function courseSchedule(course) {
+        if (!course.meeting_time) return "No schedule set";
+        return (course.meeting_days || []).map(day => weekdays[day]).join(", ") +
+          " · " + course.meeting_time.slice(0, 5) + " PHT" +
+          (course.auto_start ? " · Auto-start: " + course.session_minutes + " min" : "");
+      }
+      let enrollmentsByCourse = {};
+      let seededStudents = [];
+      let activeCourseId = null;
+      let loadingClasses = false;
+      let classStrandFilter = "all";
+      let classGradeFilter = "all";
+      let classesError = "";
+
+      function getSupabaseClient() {
+        return window.FlashBackend?.supabase || null;
+      }
+
+      function formatStudentDisplay(stu) {
+        const fullName =
+          [stu.first_name, stu.last_name].filter(Boolean).join(" ").trim() ||
+          stu.email ||
+          "Student";
+        const metaParts = [];
+        if (stu.student_id_number) metaParts.push(stu.student_id_number);
+        if (stu.grade_level) metaParts.push(stu.grade_level);
+        if (stu.strand) metaParts.push(stu.strand);
+        if (stu.email) metaParts.push(stu.email);
+        return {
+          name: fullName,
+          meta: metaParts.join(" · "),
+        };
+      }
+
+      async function loadFacultyClassesAndStudents() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+        loadingClasses = true;
+        classesError = "";
+        if (role === "faculty" && view === "home") {
+          $("#main").innerHTML = VIEWS.faculty("home");
+        }
+        try {
+          const authEmail =
+            user?.email ||
+            (await sb.auth.getUser())?.data?.user?.email ||
+            null;
+
+          let prof = null;
+          if (authEmail) {
+            const { data: uRow, error: uErr } = await sb
+              .from("users")
+              .select("*")
+              .ilike("email", authEmail)
+              .maybeSingle();
+            if (uErr) console.warn("Faculty user lookup:", uErr.message);
+            prof = uRow;
+          }
+          facultyProfile = prof;
+
+          const facultyId = prof?.user_id || user?.id || null;
+          if (!facultyId) throw new Error("Faculty profile unavailable.");
+
+          let coursesQuery = sb
+            .from("courses")
+            .select(
+              "*",
+            )
+            .order("course_code", { ascending: true });
+          if (facultyId) {
+            coursesQuery = coursesQuery.eq("faculty_id", facultyId);
+          }
+          const { data: coursesData, error: cErr } = await coursesQuery;
+          if (cErr) throw cErr;
+          archivedCourses = coursesData.filter(course => course.archived);
+          dbCourses = coursesData.filter(course => !course.archived);
+
+          const courseIds = dbCourses.map((c) => c.course_id).filter(Boolean);
+          enrollmentsByCourse = {};
+          if (courseIds.length > 0) {
+            const { data: enrollData, error: eErr } = await sb
+              .from("course_enrollments")
+              .select("enrollment_id, course_id, student_id, enrolled_at")
+              .in("course_id", courseIds);
+            if (eErr) throw eErr;
+            (enrollData || []).forEach((row) => {
+              if (!enrollmentsByCourse[row.course_id]) {
+                enrollmentsByCourse[row.course_id] = [];
+              }
+              enrollmentsByCourse[row.course_id].push(row);
+            });
+          }
+
+          const { data: allUsers, error: sUserErr } = await sb
+            .from("users")
+            .select("*");
+          if (sUserErr) console.warn("Users list error:", sUserErr.message);
+
+          const { data: shsStuData, error: shsErr } = await sb
+            .from("shs_students")
+            .select("*");
+          if (shsErr) console.warn("SHS students list error:", shsErr.message);
+
+          const shsMap = new Map(
+            (shsStuData || []).map((item) => [item.student_id, item]),
+          );
+          const shsIds = new Set(
+            (shsStuData || []).map((item) => item.student_id),
+          );
+
+          seededStudents = (allUsers || [])
+            .filter(
+              (u) =>
+                String(u.role || "").toLowerCase() === "student" ||
+                shsIds.has(u.user_id),
+            )
+            .map((u) => {
+              const shs = shsMap.get(u.user_id) || {};
+              return {
+                student_id: u.user_id,
+                email: u.email,
+                first_name: u.first_name,
+                last_name: u.last_name,
+                student_id_number: shs.student_id_number || "",
+                grade_level: shs.grade_level || "",
+                strand: shs.strand || "",
+              };
+            });
+
+          if (!dbCourses.some(course => course.course_id === activeCourseId)) {
+            activeCourseId = dbCourses[0]?.course_id || null;
+          }
+        } catch (err) {
+          console.error("Failed to load faculty classes/students:", err);
+          classesError =
+            "Could not load classes. Please try again.";
+        } finally {
+          loadingClasses = false;
+          if (role === "faculty" && ["home", "archive"].includes(view)) {
+            $("#main").innerHTML = VIEWS.faculty(view);
+          }
+        }
+      }
+
+      function openCreateClassModal(course = null) {
+        const facultyId = facultyProfile?.user_id || user?.id || "";
+        modal(`
+          <h3>${course ? "Edit class schedule" : "Create New Class"}</h3>
+          <div id="createClassFeedback"></div>
+          <form class="class-form" id="createClassForm" data-course="${esc(course?.course_id || "")}" onsubmit="submitCreateClass(event)">
+            <div class="form-section">
+            <div class="schedule-fields">
+              <fieldset><legend>Meeting days</legend>
+                <div class="meeting-days">${weekdays.map((day, i) => `<label class="meeting-day"><input type="checkbox" name="meetingDay" value="${i}"><span>${day}</span></label>`).join("")}</div>
+              </fieldset>
+              <div class="schedule-time-fields">
+                <div class="f"><label for="meetingTime">Start time <span class="sub">(Philippine time)</span></label><input id="meetingTime" type="time" required></div>
+                <label class="auto-start"><input id="autoStart" type="checkbox"><span>Start attendance automatically</span></label>
+              </div>
+            </div>
+            <div class="duration-fields">
+              <div class="f">
+                <label for="sessionMinutes">Attendance duration (minutes)</label>
+                <input
+                  id="sessionMinutes"
+                  type="number"
+                  min="1"
+                  max="120"
+                  value="30"
+                  required
+                />
+              </div>
+              <div class="f">
+                <label for="lateMinutes">Late duration (minutes)</label>
+                <input
+                  id="lateMinutes"
+                  type="number"
+                  min="0"
+                  max="120"
+                  value="0"
+                  required
+                />
+              </div>
+            </div>
+            <div class="class-info-grid">
+            <div class="f">
+              <label for="clsCode">Course / Class Code</label>
+              <input id="clsCode" name="course_code" type="text" placeholder="e.g. CS102-SHS" required />
+            </div>
+            <div class="f">
+              <label for="clsName">Course / Class Name</label>
+              <input id="clsName" name="course_name" type="text" placeholder="e.g. Computer Programming 2" required />
+            </div>
+            <div class="f">
+              <label for="clsGrade">Grade Level</label>
+              <select id="clsGrade" name="grade_level" required>
+                <option value="Grade 11">Grade 11</option>
+                <option value="Grade 12" selected>Grade 12</option>
+              </select>
+            </div>
+            <div class="f">
+              <label for="clsStrand">Strand</label>
+              <select id="clsStrand" name="strand" required>
+                <option value="STEM" selected>STEM</option>
+                <option value="ABM">ABM</option>
+                <option value="HUMSS">HUMSS</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+            </div>
+            </div>
+            ${
+              facultyId
+                ? ""
+                : `<div class="note bad"><b>Missing Faculty ID</b><span>No matching faculty user_id found for your account.</span></div>`
+            }
+            <div class="form-actions">
+              <button type="button" class="btn ghost full" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn full" id="createClassBtn" ${facultyId ? "" : "disabled"}>Save Class</button>
+            </div>
+          </form>
+        `);
+        if (course) {
+          $("#clsCode").value = course.course_code;
+          $("#clsName").value = course.course_name;
+          $("#clsGrade").value = course.grade_level;
+          $("#clsStrand").value = course.strand;
+          $("#meetingTime").value = String(course.meeting_time || "").slice(0, 5);
+          $("#autoStart").checked = Boolean(course.auto_start);
+          $("#sessionMinutes").value = course.session_minutes || 30;
+          $("#lateMinutes").value = course.late_duration_minutes || 0;
+          const savedDays = Array.isArray(course.meeting_days)
+            ? course.meeting_days
+            : String(course.meeting_days || "")
+                .replace(/[{}\[\]]/g, "")
+                .split(",")
+                .map(Number)
+                .filter(Number.isInteger);
+          document.querySelectorAll('[name="meetingDay"]').forEach(box => {
+            box.checked = savedDays.includes(Number(box.value));
+          });
+        }
+      }
+
+      async function submitCreateClass(event) {
+        event.preventDefault();
+        const sb = getSupabaseClient();
+        const facultyId = facultyProfile?.user_id || user?.id || null;
+        const feedback = $("#createClassFeedback");
+        const btn = $("#createClassBtn");
+        if (!sb || !facultyId) {
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Service unavailable</b><span>Please refresh and try again.</span></div>`;
+          }
+          return;
+        }
+        const course_code = $("#clsCode").value.trim();
+        const course_name = $("#clsName").value.trim();
+        const grade_level = $("#clsGrade").value;
+        const strand = $("#clsStrand").value;
+        const meeting_days = Array.from(event.target.querySelectorAll('[name="meetingDay"]:checked'), box => Number(box.value));
+        if (!meeting_days.length) {
+          feedback.textContent = "Choose at least one meeting day.";
+          return;
+        }
+
+        if (!course_code || !course_name) return;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+        }
+        try {
+          const schedule = {
+              meeting_days,
+              meeting_time: $("#meetingTime").value,
+              auto_start: $("#autoStart").checked,
+              session_minutes: Number($("#sessionMinutes").value),
+              late_duration_minutes: Number($("#lateMinutes").value),
+          };
+          const courseId = event.target.dataset.course;
+          const courses = sb.from("courses");
+          const classData = {course_code, course_name, grade_level, strand, ...schedule};
+          const mutation = courseId
+            ? courses.update(classData).eq("course_id", courseId).eq("faculty_id", facultyId)
+            : courses.insert({ ...classData, faculty_id: facultyId });
+          const {data, error} = await mutation.select().single();
+          if (error) throw error;
+          if (data?.course_id) activeCourseId = data.course_id;
+          closeModal();
+          await loadFacultyClassesAndStudents();
+        } catch (err) {
+          console.error("Error creating class:", err);
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Could not create class</b><span>Please check the details and try again.</span></div>`;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Save Class";
+          }
+        }
+      }
+
+      function renderManageStudentsModalContent(courseId) {
+        const course = dbCourses.find((c) => c.course_id === courseId);
+        const enrolledRows = enrollmentsByCourse[courseId] || [];
+        const enrolledIds = new Set(enrolledRows.map((r) => r.student_id));
+        const studentMap = new Map(
+          seededStudents.map((s) => [s.student_id, s]),
+        );
+
+        const enrolledHtml = enrolledRows.length
+          ? enrolledRows
+              .map((enr) => {
+                const stu = studentMap.get(enr.student_id) || {
+                  email: enr.student_id,
+                };
+                const info = formatStudentDisplay(stu);
+                return `<div class="roster-pill" data-student-search="${esc(`${info.name} ${info.meta}`.toLowerCase())}"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer"><input class="student-check" type="checkbox" value="${esc(enr.enrollment_id)}" onchange="updateBulkRemoveButton()" aria-label="Select ${esc(info.name)} for removal"><span><b>${esc(info.name)}</b><small>${esc(info.meta)}</small></span></label><span class="tag ok">Enrolled</span></div>`;
+              })
+              .join("")
+          : `<div class="note info"><b>No students enrolled yet</b><span>Select a seeded student below to enroll them in this class.</span></div>`;
+
+        const availableStudents = seededStudents.filter(
+          (s) => !enrolledIds.has(s.student_id),
+        );
+
+        const optionsHtml = availableStudents.length
+          ? availableStudents
+              .map((s) => {
+                const info = formatStudentDisplay(s);
+                return `<label class="student-option" hidden data-student-search="${esc(`${info.name} ${info.email}`.toLowerCase())}"><input class="available-student-check" type="checkbox" value="${esc(s.student_id)}"><span><b>${esc(info.name)}</b><small>${esc(info.email)}</small></span></label>`;
+              })
+              .join("")
+          : `<div class="student-options-empty">All seeded students are already enrolled.</div>`;
+
+        return `
+          <h3>Manage Students</h3>
+          <p class="sub">${esc(course?.course_code || "")} · ${esc(course?.course_name || "Class")}</p>
+          <div id="enrollFeedback"></div>
+          <form id="enrollStudentForm" onsubmit="submitEnrollStudent(event, '${esc(courseId)}')">
+            <div class="student-management-columns">
+              <div class="student-management-panel">
+                <div class="student-section-head"><label for="addStudentSearch">Add students</label><span class="student-header-spacer" aria-hidden="true"></span></div>
+                <input id="addStudentSearch" class="student-search" type="search" placeholder="Search students..." oninput="filterStudentList(this, 'availableStudentOptions')">
+                <div id="availableStudentOptions" class="student-options" aria-label="Available students">${optionsHtml}</div>
+              </div>
+              <div class="student-management-panel">
+                <div class="student-section-head"><label for="deleteStudentSearch">Delete students (${enrolledRows.length})</label><button type="button" class="btn bad student-delete-button" id="bulkRemoveBtn" onclick="removeSelectedStudents('${esc(courseId)}')" disabled>Delete selected</button></div>
+                <input id="deleteStudentSearch" class="student-search" type="search" placeholder="Search enrolled students..." oninput="filterStudentList(this, 'enrolledStudentOptions')">
+                <div id="enrolledStudentOptions" class="roster-pills student-roster">${enrolledHtml}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px">
+              <button type="button" class="btn ghost full" onclick="closeModal()">Close</button>
+              <button type="submit" class="btn full" id="enrollBtn" ${availableStudents.length ? "" : "disabled"}>Add selected to Class</button>
+            </div>
+          </form>
+        `;
+      }
+
+      function openManageStudentsModal(courseId) {
+        activeCourseId = courseId;
+        modal(renderManageStudentsModalContent(courseId));
+        document.querySelectorAll(".student-check").forEach((checkbox) => checkbox.addEventListener("change", updateBulkRemoveButton));
+      }
+
+      function updateBulkRemoveButton() {
+        const button = $("#bulkRemoveBtn");
+        if (button) button.disabled = !document.querySelectorAll(".student-check:checked").length;
+      }
+
+      function filterStudentList(input, containerId) {
+        const query = (input?.value || "").trim().toLowerCase();
+        document.querySelectorAll(`#${containerId} [data-student-search]`).forEach((row) => {
+          const showAll = containerId === "enrolledStudentOptions";
+          row.hidden = (!showAll && !query) || (query && !row.dataset.studentSearch.includes(query));
+        });
+      }
+
+      async function submitEnrollStudent(event, courseId) {
+        event.preventDefault();
+        const sb = getSupabaseClient();
+        const feedback = $("#enrollFeedback");
+        const btn = $("#enrollBtn");
+        const studentIds = [...document.querySelectorAll(".available-student-check:checked")].map((checkbox) => checkbox.value).filter(Boolean);
+        if (!sb || !courseId || !studentIds.length) return;
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Adding...";
+        }
+        try {
+          const { error } = await sb.from("course_enrollments").insert(studentIds.map((student_id) => ({ course_id: courseId, student_id })));
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          modal(renderManageStudentsModalContent(courseId));
+          const fbAfter = $("#enrollFeedback");
+          if (fbAfter) {
+            fbAfter.innerHTML = `<div class="note info"><b>${studentIds.length} student${studentIds.length === 1 ? "" : "s"} enrolled</b><span>Selected students can now see this class on their dashboards.</span></div>`;
+          }
+        } catch (err) {
+          console.error("Error enrolling student:", err);
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Enrollment failed</b><span>${esc(err?.message || "Could not enroll student.")}</span></div>`;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Add to Class";
+          }
+        }
+      }
+
+      function requestTeacherPassword() {
+        return new Promise((resolve) => {
+          window.resolveTeacherPassword = (value) => {
+            delete window.resolveTeacherPassword;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="remove-student-title"><h3 id="remove-student-title">Verify deletion</h3><p class="sub">Enter the administrator password before removing students from this subject.</p><form onsubmit="event.preventDefault(); resolveTeacherPassword(this.elements.password.value)"><label for="removeStudentPassword">Administrator password</label><input id="removeStudentPassword" name="password" type="password" autocomplete="current-password" required autofocus><div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn ghost full" onclick="resolveTeacherPassword(null)">Cancel</button><button type="submit" class="btn bad full">Verify and continue</button></div></form></div>`);
+        });
+      }
+
+      function requestRemovalConfirmation() {
+        return new Promise((resolve) => {
+          window.resolveRemovalConfirmation = (value) => {
+            delete window.resolveRemovalConfirmation;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="remove-student-confirm-title"><h3 id="remove-student-confirm-title">Remove student?</h3><p class="sub">This will remove the student from this subject.</p><div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn ghost full" onclick="resolveRemovalConfirmation(false)">Cancel</button><button type="button" class="btn bad full" onclick="resolveRemovalConfirmation(true)">Continue</button></div></div>`);
+        });
+      }
+
+      async function removeEnrolledStudent(enrollmentId, courseId) {
+        if (!enrollmentId || !courseId) return;
+        if (!(await requestRemovalConfirmation())) return;
+        const sb = getSupabaseClient();
+        try {
+          const { data: authData } = await sb.auth.getUser();
+          const email = authData?.user?.email || user?.email || "";
+          if (!email) throw new Error("Your signed-in account could not be verified.");
+          const password = await requestTeacherPassword();
+          if (password === null) return;
+          if (!password) throw new Error("Password is required to remove a student.");
+          const { error: authError } = await sb.auth.signInWithPassword({ email, password });
+          if (authError) throw new Error("Incorrect password. Student was not removed.");
+
+          const { error } = await sb
+            .from("course_enrollments")
+            .delete()
+            .eq("enrollment_id", enrollmentId)
+            .eq("course_id", courseId);
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          modal(renderManageStudentsModalContent(courseId));
+        } catch (err) {
+          const feedback = $("#enrollFeedback");
+          if (feedback) {
+            feedback.innerHTML = `<div class="note bad"><b>Removal failed</b><span>${esc(err?.message || "Could not remove student.")}</span></div>`;
+          }
+        }
+      }
+
+      async function removeSelectedStudents(courseId) {
+        const enrollmentIds = [...document.querySelectorAll(".student-check:checked")].map((checkbox) => checkbox.value).filter(Boolean);
+        if (!enrollmentIds.length || !(await requestRemovalConfirmation())) return;
+        const sb = getSupabaseClient();
+        try {
+          const { data: authData } = await sb.auth.getUser();
+          const email = authData?.user?.email || user?.email || "";
+          if (!email) throw new Error("Your signed-in account could not be verified.");
+          const password = await requestTeacherPassword();
+          if (password === null) return;
+          if (!password) throw new Error("Administrator password is required to delete students.");
+          const { error: authError } = await sb.auth.signInWithPassword({ email, password });
+          if (authError) throw new Error("Incorrect administrator password. No students were deleted.");
+          const { error } = await sb.from("course_enrollments").delete().in("enrollment_id", enrollmentIds).eq("course_id", courseId);
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          modal(renderManageStudentsModalContent(courseId));
+        } catch (err) {
+          const feedback = $("#enrollFeedback");
+          if (feedback) feedback.innerHTML = `<div class="note bad"><b>Bulk deletion failed</b><span>${esc(err?.message || "Could not delete selected students.")}</span></div>`;
+        }
+      }
+
+>>>>>>> Stashed changes
       function boot(u) {
         user = u;
         role = u.role;
@@ -1410,9 +1945,10 @@
         $("#nav").innerHTML = ROLES[role].nav
           .map(
             ([id, l, ic]) =>
-              `<a href="#${id}" data-v="${id}"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</a>`,
+              `<a href="#${id}" data-v="${id}" title="${l}" aria-label="${l}"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</a>`,
           )
           .join("");
+        $("#nav").insertAdjacentHTML("beforeend", '<a class="mobile-logout" href="index.html" title="Log out" onclick="event.preventDefault(); window.FlashAuth?.logout();" aria-label="Log out"><i class="ph ph-sign-out"></i><span>Log out</span></a>');
         const initialView = location.hash.slice(1);
         go(
           ROLES[role].nav.some(([id]) => id === initialView)
@@ -1849,22 +2385,188 @@
           ? ended.checkins
           : [];
         const count = checkins.length;
+<<<<<<< Updated upstream
         const rate = ended && ended.capacity
           ? Math.round((count / ended.capacity) * 100)
           : 0;
         modal(`<div style="display:grid;place-items:center;margin-bottom:14px"><span class="ico info" style="width:64px;height:64px;font-size:32px;border-radius:50%"><i class="ph ph-chart-bar"></i></span></div>
 <h3>Live Session Summary</h3><p class="sub">Session ended for ${esc(ended ? ended.course : COURSE)}</p>
+=======
+        const rate =
+          ended && ended.capacity
+            ? Math.round((count / ended.capacity) * 100)
+            : 0;
+        modal(`<div style="display:grid;place-items:center;margin-bottom:14px">
+          <span class="ico info" style="width:64px;height:64px;font-size:32px;border-radius:50%"><i class="ph ph-chart-bar"></i></span></div>
+<h3>Live Session Summary</h3><p class="sub">Session ended for ${esc(ended ? ended.course : DEFAULT_COURSE)}</p>
+>>>>>>> Stashed changes
 <div class="kv"><span>Check-ins</span><b>${count} / ${ended ? ended.capacity : CAP}</b></div>
 <div class="kv"><span>Attendance rate</span><b>${rate}%</b></div>
 <button class="btn full" style="margin-top:14px" onclick="closeModal();go('home')">Back to My Classes</button>`);
         endingSession = false;
       }
+<<<<<<< Updated upstream
       VIEWS.faculty = (v) => {
         const s = S.get();
+=======
+
+      async function setArchived(courseId, archived) {
+        try {
+          const {error} = await getSupabaseClient().from("courses").update({archived})
+            .eq("course_id", courseId).eq("faculty_id", facultyProfile?.user_id || user.id)
+            .select("course_id").single();
+          if (error) throw error;
+          dbReportSessions = [];
+          await loadFacultyClassesAndStudents();
+        } catch (error) {
+          modal('<h3>Class not updated</h3><p>' + esc(error.message) + '</p><button class="btn" onclick="closeModal()">Close</button>');
+        }
+      }
+
+      async function permanentlyDeleteClass(courseId) {
+        if (!courseId) return;
+        const confirmed = await new Promise((resolve) => {
+          window.resolvePermanentDelete = (value) => {
+            delete window.resolvePermanentDelete;
+            closeModal();
+            resolve(value);
+          };
+          modal(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-class-title"><h3 id="delete-class-title">Permanently delete class?</h3><p class="sub">This removes the class, enrolled students, sessions, and attendance records. This cannot be undone.</p><div class="form-actions"><button type="button" class="btn ghost full" onclick="resolvePermanentDelete(false)">Cancel</button><button type="button" class="btn bad full" onclick="resolvePermanentDelete(true)">Delete permanently</button></div></div>`);
+        });
+        if (!confirmed) return;
+        try {
+          const sb = getSupabaseClient();
+          const { error } = await sb.rpc("delete_archived_class", { p_course_id: String(courseId) });
+          if (error) throw error;
+          await loadFacultyClassesAndStudents();
+          if (view === "archive") go("archive");
+        } catch (error) {
+          modal(`<h3>Class was not deleted</h3><p class="sub">Please try again.</p><button class="btn full" onclick="closeModal()">Close</button>`);
+        }
+      }
+
+      async function reviewArchive(courseId) {
+        const {data, error} = await getSupabaseClient().from("class_sessions")
+          .select("started_at, attendance_logs(status)").eq("course_id", courseId)
+          .order("started_at", {ascending:false});
+        const rows = (data || []).map(session => {
+          const counts = ["Present", "Late", "Absent"].map(status =>
+            status + ": " + session.attendance_logs.filter(log => log.status === status).length);
+          return '<p><b>' + esc(new Date(session.started_at).toLocaleString()) +
+            '</b><br>' + counts.join(" · ") + '</p>';
+        });
+        modal('<h3>Session history</h3>' + (error ? esc(error.message) : rows.join("") || "<p>No sessions recorded.</p>") +
+          '<button class="btn" onclick="closeModal()">Close</button>');
+      }
+
+      function renderFacultyClassesList(activeSession) {
+        if (loadingClasses) {
+          return `<div class="panel pad"><p style="margin:0;color:var(--muted)">Loading classes...</p></div>`;
+        }
+        if (classesError) {
+          return `<div class="panel pad"><div class="note bad" style="margin:0"><b>Could not load classes</b><span>${esc(classesError)}</span></div></div>`;
+        }
+        if (!dbCourses.length) {
+          return `<div class="panel center"><i class="ph ph-chalkboard-teacher"></i><h3>No classes yet</h3><p>Create your first class and enroll students to get started.</p><button class="btn" onclick="openCreateClassModal()"><i class="ph-bold ph-plus"></i>Create class</button></div>`;
+        }
+
+        const visibleCourses = dbCourses.filter((course) => {
+          const matchesStrand = classStrandFilter === "all" ||
+            (course.strand || "Unassigned") === classStrandFilter;
+          const matchesGrade = classGradeFilter === "all" ||
+            (course.grade_level || "Unassigned") === classGradeFilter;
+          return matchesStrand && matchesGrade;
+        });
+        return visibleCourses
+          .map((course, idx) => {
+            const enrolledCount = (enrollmentsByCourse[course.course_id] || [])
+              .length;
+            const slotClass = idx === 0 ? "panel slot next" : "panel slot";
+            const meetingDays = (course.meeting_days || []).map((day) => weekdays[Number(day)]).filter(Boolean).join(", ");
+            const meetingTime = course.meeting_time
+              ? new Date(`1970-01-01T${String(course.meeting_time).slice(0, 8)}`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+              : "No time set";
+            const autoStart = Boolean(course.auto_start);
+            const meta = [
+              course.grade_level,
+              course.strand,
+              courseSchedule(course),
+              `${enrolledCount} ${enrolledCount === 1 ? "student" : "students"} enrolled`,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            return `
+              <div class="${slotClass}" data-course-id="${esc(course.course_id)}">
+                <div class="t">${esc(course.course_code || "CLASS")}<small>${esc(course.grade_level || "SHS")}</small></div>
+                <div class="course-details">
+                  <div class="course-title-row">
+                    <h3>${esc(course.course_name || "Untitled Class")}</h3>
+                    <button
+                      type="button"
+                      class="btn ghost mobile-edit-details"
+                      onclick="toggleMobileCourse('${esc(course.course_id)}')"
+                    >
+                      Edit details
+                    </button>
+                  </div>
+                  <div class="course-meta-rows" aria-label="Class details">
+                    <div class="course-meta-row">
+                      <strong>Meeting Days:</strong>
+                      <span>
+                        ${esc(meetingDays || "No meeting days")} – ${esc(meetingTime)}
+                      </span>
+                    </div>
+                    <div class="course-meta-row">
+                      <strong>Attendance duration:</strong>
+                      <span>
+                        ${esc(course.session_minutes || 30)} minutes
+                      </span>
+                    </div>
+                    <div class="course-meta-row">
+                      <strong>Enrolled Students:</strong>
+                      <b>${enrolledCount}</b>
+                    </div>
+                  </div>                </div>
+                <div class="slot-actions">
+                  <button type="button" class="btn ghost" onclick="openCreateClassModal(dbCourses.find(c => c.course_id === '${esc(course.course_id)}'))">Edit schedule</button>
+                  <button type="button" class="btn ghost" onclick="setArchived('${esc(course.course_id)}', true)">Archive</button>
+                  <button type="button" class="btn ghost" onclick="openManageStudentsModal('${esc(course.course_id)}')">
+                    <i class="ph ph-user-plus"></i>Add / View students
+                  </button>
+                  <button type="button" class="btn flash" onclick="startSession('${esc(course.course_id)}')">
+                    <i class="ph-bold ph-${activeSession ? "broadcast" : "play"}"></i>${activeSession ? "Resume session" : "Start session"}
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function toggleMobileCourse(courseId) {
+        const card = document.querySelector(`[data-course-id="${CSS.escape(courseId)}"]`);
+        if (card) card.classList.toggle("course-expanded");
+      }
+
+      VIEWS.faculty = (v) => {
+        const s = S.get();
+
+        // ================================================================
+        // My Classes
+        // ================================================================
+        if (v === "archive") return head("Archived classes", "Past classes and their attendance sessions.",
+          '<button class="btn ghost" onclick="go(\'home\')">My Classes</button>') +
+          (archivedCourses.map(course => `<article class="panel pad archive-card"><h3>${esc(course.course_code)} · ${esc(course.course_name)}</h3>
+          <p>${esc(courseSchedule(course))}</p><div class="archive-actions"><button class="btn ghost" onclick="reviewArchive('${esc(course.course_id)}')">Review sessions</button>
+          <button class="btn ghost" onclick="setArchived('${esc(course.course_id)}', false)">Restore class</button>
+          <button class="btn bad" onclick="permanentlyDeleteClass('${esc(course.course_id)}')">Delete permanently</button></div></article>`).join("") || '<div class="panel pad">No archived classes.</div>');
+>>>>>>> Stashed changes
         if (v === "home")
           return (
             head(
               "My Classes",
+<<<<<<< Updated upstream
               "Start a browser-only session to open check-in for your class.",
             ) +
             `
@@ -1872,7 +2574,42 @@
 <div class="panel slot next"><div class="t">08:00<small>to 09:30</small></div><div><h3>${COURSE}</h3><p>Room 304 &middot; 45 students enrolled</p></div>
 <button class="btn flash" onclick="startSession()"><i class="ph-bold ph-${s ? "broadcast" : "play"}"></i>${s ? "Resume session" : "Start session"}</button></div>
 <div class="panel slot later"><div class="t">14:00<small>to 15:30</small></div><div><h3>CS102 - Algorithms</h3><p>Room 305 &middot; 38 students enrolled</p></div><button class="btn" disabled>Upcoming</button></div>`
+=======
+              "Create a class, enroll students, and start check-in sessions.",
+              `<div class="home-primary-actions">
+                <button class="btn ghost" onclick="go('archive')">
+                  Archived classes
+                </button>
+                <button type="button" class="btn" onclick="openCreateClassModal()">
+                  <i class="ph-bold ph-plus"></i>
+                  Create class
+                </button>
+              </div>`,
+            ) +
+            `<div class="home-class-controls">
+              <h2 class="sec">Your Classes</h2>
+              <div class="class-filters">
+                <label class="strand-filter">Strand
+                  <select onchange="classStrandFilter=this.value; go('home')">
+                    <option value="all" ${classStrandFilter === "all" ? "selected" : ""}>All strands</option>
+                    ${[...new Set(dbCourses.map((course) => course.strand || "Unassigned"))].sort().map((strand) => `<option value="${esc(strand)}" ${classStrandFilter === strand ? "selected" : ""}>${esc(strand)}</option>`).join("")}
+                  </select>
+                </label>
+                <label class="strand-filter">Grade
+                  <select onchange="classGradeFilter=this.value; go('home')">
+                    <option value="all" ${classGradeFilter === "all" ? "selected" : ""}>All grades</option>
+                    <option value="Grade 11" ${classGradeFilter === "Grade 11" ? "selected" : ""}>Grade 11</option>
+                    <option value="Grade 12" ${classGradeFilter === "Grade 12" ? "selected" : ""}>Grade 12</option>
+                  </select>
+                </label>
+              </div>
+            </div>${renderFacultyClassesList(s)}`
+>>>>>>> Stashed changes
           );
+
+        // ================================================================
+        // Live Session
+        // ================================================================
         if (v === "session") {
           if (!s)
             return (
@@ -1889,6 +2626,7 @@
               `${esc(s.course)} &middot; Room 304`,
               '<span class="tag ok"><span class="pulse"></span>Live</span>',
             ) +
+<<<<<<< Updated upstream
             `
 <div class="session"><section class="stage"><i class="ph-fill ph-lightning ghostbolt"></i>
 <div class="top"><h2>Check-in is open</h2><span class="tag">Closes automatically</span></div>
@@ -1897,13 +2635,69 @@
 <div class="ticket"><div id="qr"></div><small>QR code rotates every 30 seconds</small><div class="bar"><i id="kbar"></i></div></div></div>
 <button class="btn bad" style="position:relative" onclick="endSession()"><i class="ph-bold ph-stop-circle"></i>End session now</button></section>
 <aside class="panel roster"><div class="rhead"><div class="row"><h3>Live roster</h3><span><b id="cnt">0</b> / ${CAP}</span></div><small class="roster-note">Verify Campus Location — location status and check-in time appear here only. No backend or cross-device sync.</small><small class="roster-note" id="session-status" aria-live="polite"></small><div class="bar"><i id="cbar" style="width:0"></i></div></div><div class="rlist" id="rlist"></div></aside></div>`
+=======
+            `<div class="session">
+              <section class="stage">
+                <i class="ph-fill ph-lightning ghostbolt"></i>
+                <div class="top">
+                  <h2>Check-in is open</h2>
+                  <span class="tag">Closes automatically</span>
+                </div>
+                <div class="stagebody">
+                  <div>
+                    <div class="timer" id="timer" role="timer" aria-label="Time remaining">
+                      <span class="dg">3</span>
+                      <span class="dg">0</span>
+                      <span class="colon">:</span>
+                      <span class="dg">0</span>
+                      <span class="dg">0</span>
+                    </div>
+                    <p class="tnote">Scan the session QR to check in.</p>
+                    <div class="bar"><i id="tbar"></i></div>
+                  </div>
+                  <div class="ticket">
+                    <div id="qr"></div>
+                    <small>Valid until the session ends</small>
+                    <div class="bar"><i id="kbar"></i></div>
+                  </div>
+                </div>
+                <button class="btn bad" style="position:relative" onclick="endSession()">
+                  <i class="ph-bold ph-stop-circle"></i>
+                  End session now
+                </button>
+              </section>
+              <aside class="panel roster">
+                <div class="rhead">
+                  <div class="row">
+                    <h3>Live roster</h3>
+                    <span><b id="cnt">0</b> / ${S.get()?.capacity ?? 0}</span>
+                  </div>
+                  <small class="roster-note">
+                    Attendance check-ins appear here when recorded.
+                  </small>
+                  <small class="roster-note" id="session-status" aria-live="polite"></small>
+                  <div class="bar"><i id="cbar" style="width:0"></i></div>
+                </div>
+                <div class="rlist" id="rlist"></div>
+              </aside>
+            </div>`
+>>>>>>> Stashed changes
           );
         }
+
+        // ================================================================
+        // Class Reports
+        // ================================================================
         if (v === "reports") {
           return (
             head(
               "Class Reports",
+<<<<<<< Updated upstream
               "Past attendance for your classes. Names shown are demo data.",
+=======
+              "Attendance records per class and academic period.",
+              `<span class="report-head-actions"><button type="button" class="btn" onclick="openFormalReports()">Manage attendance reports</button><button type="button" class="btn ghost" onclick="loadFacultyClassReports()"><i class="ph ph-arrow-clockwise"></i>Refresh Reports</button></span>`,
+>>>>>>> Stashed changes
             ) +
             `<div class="report-filters"><label for="reportTerm">Academic term<select class="pick" id="reportTerm" aria-label="Academic term" onchange="changeReportTerm(this.value)">${REPORT_TERMS.map((term) => `<option value="${term.value}" ${term.disabled ? "disabled" : ""} ${term.value === reportTerm ? "selected" : ""}>${term.label}</option>`).join("")}</select></label><label for="reportMonth">Month<select class="pick" id="reportMonth" aria-label="Report month" onchange="changeReportMonth(this.value)">${renderReportMonthOptions()}</select></label></div><div class="panel report-table"><table><thead><tr><th>Date</th><th>Class</th><th>Enrolled</th><th>Students</th></tr></thead><tbody id="reportTableBody">${renderReportRows()}</tbody></table></div>`
           );
@@ -1948,5 +2742,14 @@
         });
       })();
     </script>
+<<<<<<< Updated upstream
   </body>
+=======
+  <script src="js/formal-reports.js"></script></body>
+
+  <!-- ============================================================
+       MOBILE-RESPONSIVE CONFIGURATION
+       Stylesheet: professor-dashboard.css
+       ============================================================ -->
+>>>>>>> Stashed changes
 </html>

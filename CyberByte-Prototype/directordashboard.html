@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -26,6 +26,7 @@
       rel="stylesheet"
       href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
     />
+<<<<<<< Updated upstream
     <style>
       :root {
         --ultra: #2a3fff;
@@ -1449,6 +1450,15 @@
       .logout-menu a:hover {
         background: #fde4e7;
       }
+=======
+    <link rel="stylesheet" href="css/formal-reports.css" />
+    <link rel="stylesheet" href="css/iris.css" />
+        <link rel="stylesheet" href="dashboards%20css/director-dashboard.css" />
+      <link rel="stylesheet" href="css/dashboard-brand.css" />
+    <style>
+      html, body, button, input, select, textarea,
+      body *:not(i[class*="ph"]) { font-family: "Open Sans", sans-serif !important; }
+>>>>>>> Stashed changes
     </style>
   </head>
   <body>
@@ -1458,6 +1468,7 @@
           <span class="bolt"><i class="ph-fill ph-lightning"></i></span
           ><span>F.L.A.S.H.</span>
         </div>
+        <!-- Navigation styles: see director-dashboard.css (.side, .nav). -->
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div class="me">
           <div class="av" id="uav">U</div>
@@ -1525,14 +1536,16 @@
         role = null,
         view = null;
       const time = () =>
-        new Date().toLocaleTimeString([], {
+        new Date().toLocaleTimeString("en-PH", {
+          timeZone: "Asia/Manila",
           hour: "2-digit",
           minute: "2-digit",
         });
       const currentDate = () =>
-        new Date().toLocaleDateString([], {
+        new Date().toLocaleDateString("en-PH", {
+          timeZone: "Asia/Manila",
           year: "numeric",
-          month: "short",
+          month: "long",
           day: "numeric",
         });
       setInterval(
@@ -1546,8 +1559,35 @@
         },
         1000,
       );
+      const dashboardGreeting = () => {
+        const hour = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: "Asia/Manila" }).format(new Date()));
+        const period = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+        return `<span class="greeting-period">${period},</span> <span class="greeting-name">${user?.name || "User"}!</span>`;
+      };
       function head(t, sub, extra = "") {
-        return `<header class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="right">${extra}<span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span><span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span></div></header>`;
+        return `
+          <header class="head">
+            <div class="head-intro">
+              <img
+                class="mobile-header-logo"
+                src="pic/apc-logo.png"
+                alt="Asia Pacific College"
+              />
+              <div>
+                <p class="dashboard-greeting">${dashboardGreeting()}</p>
+                <h1>${t}</h1>
+                <p class="dashboard-subtitle">${sub}</p>
+              </div>
+            </div>
+            <div class="right">
+              ${extra}
+              <div class="date-time-row">
+                <span class="chip"><i class="ph ph-calendar-blank"></i><span class="today-date">${currentDate()}</span></span>
+                <span class="chip clk"><i class="ph ph-clock"></i><span>${time()}</span></span>
+              </div>
+            </div>
+          </header>
+        `;
       }
       function boot(u) {
         user = u;
@@ -1561,16 +1601,39 @@
         $("#nav").innerHTML = ROLES[role].nav
           .map(
             ([id, l, ic]) =>
-              `<button data-v="${id}" onclick="go('${id}')"><i class="ph ${ic}"></i><span>${l}</span>${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}</button>`,
+              `<a
+                href="#${id}"
+                data-v="${id}"
+                title="${l}"
+                aria-label="${l}"
+                onclick="go('${id}'); return false;"
+              >
+                <i class="ph ${ic}"></i>
+                <span>${l}</span>
+                ${id === "session" ? '<em class="livebadge" id="navlive" hidden></em>' : ""}
+              </a>`,
           )
           .join("");
+        $("#nav").insertAdjacentHTML(
+          "beforeend",
+          `<a
+            class="mobile-logout"
+            href="index.html"
+            title="Log out"
+            onclick="event.preventDefault(); window.FlashAuth?.logout();"
+            aria-label="Log out"
+          >
+            <i class="ph ph-sign-out"></i>
+            <span>Log out</span>
+          </a>`,
+        );
         go("home");
         if (window.tick) tick();
       }
       function go(v) {
         view = v;
         document
-          .querySelectorAll("#nav button")
+          .querySelectorAll("#nav a")
           .forEach((b) => b.classList.toggle("on", b.dataset.v === v));
         $("#main").innerHTML = VIEWS[role](v);
         $("#main").scrollTop = 0;
@@ -1578,6 +1641,38 @@
         if (role === "director" && v === "insights") renderDirectorInsights();
         if (window.tick) tick();
       }
+<<<<<<< Updated upstream
+=======
+
+      async function loadDirectorData() {
+        const loadFn = window.FlashBackend?.getDirectorOverviewStats;
+        if (typeof loadFn !== "function") return;
+        try {
+          const stats = await loadFn();
+          DIRECTOR_GRAPH_ROWS = Array.isArray(stats?.rows) ? stats.rows : [];
+          const values = {
+            "overall-attendance": stats?.overallAttendanceRate ? `${stats.overallAttendanceRate}%` : "--",
+            "tardiness-rate": stats?.tardinessRate ? `${stats.tardinessRate}%` : "--",
+            "total-students": stats?.totalStudents ?? "--",
+            "at-risk-students": stats?.atRiskStudents ?? "--",
+            "active-sessions": stats?.activeSessions ?? "--",
+          };
+          Object.entries(values).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+          });
+          const activeNote = document.getElementById("active-sessions-note");
+          const activeCount = Number(stats?.activeSessions) || 0;
+          if (activeNote) {
+            activeNote.textContent = activeCount > 0 ? "Classes ongoing now" : "No active session";
+            activeNote.className = activeCount > 0 ? "active-session-note active" : "active-session-note inactive";
+          }
+          if (view === "home") renderDirectorChart();
+        } catch (error) {
+          console.error("Could not load director data:", error);
+        }
+      }
+>>>>>>> Stashed changes
       function modal(h) {
         $("#modal").innerHTML = h;
         $("#scrim").classList.add("on");
@@ -1801,7 +1896,144 @@
         const defaultPeriod =
           directorChartMode === "term" ? "term" : directorChartMode;
 
+<<<<<<< Updated upstream
         modal(`<div class="modal export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title"><h3 id="export-title">Download attendance PDF</h3><p class="sub">Choose the period to include in your report.</p><form onsubmit="event.preventDefault(); downloadDirectorReport()"><fieldset style="border:0;padding:0;margin:0"><legend class="sec" style="font-size:14px">Report period</legend><div class="export-period-grid"><label class="export-period-option"><input type="radio" name="pdf-period" value="custom" onchange="toggleDirectorExportFields()" ${defaultPeriod === "custom" ? "checked" : ""}>Custom range</label><label class="export-period-option"><input type="radio" name="pdf-period" value="daily" onchange="toggleDirectorExportFields()" ${defaultPeriod === "daily" ? "checked" : ""}>Daily</label><label class="export-period-option"><input type="radio" name="pdf-period" value="weekly" onchange="toggleDirectorExportFields()" ${defaultPeriod === "weekly" ? "checked" : ""}>Weekly</label><label class="export-period-option"><input type="radio" name="pdf-period" value="monthly" onchange="toggleDirectorExportFields()" ${defaultPeriod === "monthly" ? "checked" : ""}>Monthly</label><label class="export-period-option"><input type="radio" name="pdf-period" value="term" onchange="toggleDirectorExportFields()" ${defaultPeriod === "term" ? "checked" : ""}>Per term</label></div></fieldset><div class="export-period-fields" data-export-period="custom"><label>Start date<input id="pdf-start-date" type="date" value="${startDate}"></label><label>End date<input id="pdf-end-date" type="date" value="${endDate}"></label></div><div class="export-period-fields" data-export-period="daily" hidden><label>Date<input id="pdf-daily-date" type="date" value="${todayValue}"></label></div><div class="export-period-fields" data-export-period="weekly" hidden><label>Date in week<input id="pdf-week-date" type="date" value="${todayValue}" max="${todayValue}"></label></div><div class="export-period-fields" data-export-period="monthly" hidden><label>Month<input id="pdf-month" type="month" value="${currentMonthValue}" max="${currentMonthValue}"></label></div><div class="export-period-fields" data-export-period="term" hidden><p class="export-period-note">The report will compare all available academic terms.</p></div><div class="export-modal-actions"><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button><button class="btn" type="submit"><i class="ph-bold ph-download-simple"></i>Download PDF</button></div></form></div>`);
+=======
+        modal(`
+          <div
+            class="modal export-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-title"
+          >
+            <h3 id="export-title">Download attendance PDF</h3>
+            <p class="sub">Choose the period to include in your report.</p>
+            <form onsubmit="event.preventDefault(); downloadDirectorReport()">
+              <fieldset style="border:0;padding:0;margin:0">
+                <legend class="sec" style="font-size:14px">Report period</legend>
+                <div class="export-period-grid">
+                  <label class="export-period-option">
+                    <input
+                      type="radio"
+                      name="pdf-period"
+                      value="custom"
+                      onchange="toggleDirectorExportFields()"
+                      ${defaultPeriod === "custom" ? "checked" : ""}
+                    />
+                    Custom range
+                  </label>
+                  <label class="export-period-option">
+                    <input
+                      type="radio"
+                      name="pdf-period"
+                      value="daily"
+                      onchange="toggleDirectorExportFields()"
+                      ${defaultPeriod === "daily" ? "checked" : ""}
+                    />
+                    Daily
+                  </label>
+                  <label class="export-period-option">
+                    <input
+                      type="radio"
+                      name="pdf-period"
+                      value="weekly"
+                      onchange="toggleDirectorExportFields()"
+                      ${defaultPeriod === "weekly" ? "checked" : ""}
+                    />
+                    Weekly
+                  </label>
+                  <label class="export-period-option">
+                    <input
+                      type="radio"
+                      name="pdf-period"
+                      value="monthly"
+                      onchange="toggleDirectorExportFields()"
+                      ${defaultPeriod === "monthly" ? "checked" : ""}
+                    />
+                    Monthly
+                  </label>
+                  <label class="export-period-option">
+                    <input
+                      type="radio"
+                      name="pdf-period"
+                      value="term"
+                      onchange="toggleDirectorExportFields()"
+                      ${defaultPeriod === "term" ? "checked" : ""}
+                    />
+                    Per term
+                  </label>
+                </div>
+              </fieldset>
+              <div class="export-period-fields" data-export-period="custom">
+                <label>
+                  Start date
+                  <input id="pdf-start-date" type="date" value="${startDate}" />
+                </label>
+                <label>
+                  End date
+                  <input id="pdf-end-date" type="date" value="${endDate}" />
+                </label>
+              </div>
+              <div class="export-period-fields" data-export-period="daily" hidden>
+                <label>
+                  Date
+                  <input id="pdf-daily-date" type="date" value="${todayValue}" />
+                </label>
+              </div>
+              <div class="export-period-fields" data-export-period="weekly" hidden>
+                <label>
+                  Date in week
+                  <input
+                    id="pdf-week-date"
+                    type="date"
+                    value="${todayValue}"
+                    max="${todayValue}"
+                  />
+                </label>
+              </div>
+              <div class="export-period-fields" data-export-period="monthly" hidden>
+                <label>
+                  Month
+                  <input
+                    id="pdf-month"
+                    type="month"
+                    value="${currentMonthValue}"
+                    max="${currentMonthValue}"
+                  />
+                </label>
+              </div>
+              <div class="export-period-fields" data-export-period="term" hidden>
+                <p class="export-period-note">
+                  The report will compare all available academic terms.
+                </p>
+              </div>
+              <div class="export-modal-actions">
+                <button class="btn ghost" type="button" onclick="closeModal()">
+                  Cancel
+                </button>
+                <button class="btn export-download-action" type="submit">
+                  <i class="ph-bold ph-download-simple"></i>
+                  Download PDF
+                </button>
+              </div>
+            </form>
+          </div>
+        `);
+        const exportModal = document.querySelector("#modal");
+        const exportForm = exportModal?.querySelector("form");
+        const exportFieldset = exportForm?.querySelector("fieldset");
+        if (exportForm && exportFieldset) {
+          exportModal.querySelector("#export-title").textContent = "Export attendance report";
+          exportFieldset.insertAdjacentHTML(
+            "beforebegin",
+            '<label>Strand<select id="export-strand" class="pick"><option value="all">All strands</option><option value="STEM">STEM</option><option value="ABM">ABM</option><option value="HUMSS">HUMSS</option></select></label>',
+          );
+          exportModal.querySelector(".export-modal-actions")?.insertAdjacentHTML(
+            "afterbegin",
+            '<button class="btn ghost export-download-action" type="button" onclick="downloadDirectorCsv()"><i class="ph-bold ph-file-csv"></i>Download Excel CSV</button>',
+          );
+        }
+>>>>>>> Stashed changes
         toggleDirectorExportFields();
       }
 
@@ -1877,6 +2109,22 @@
               })
             : selectedRows;
         const groups = new Map();
+        let weeklyStart = null;
+        if (directorChartMode === "daily") {
+          const latestDate = chartRows.reduce((latest, row) => {
+            const date = new Date(row.date);
+            return !latest || date > latest ? date : latest;
+          }, null);
+          const anchor = latestDate || new Date();
+          weeklyStart = new Date(
+            anchor.getFullYear(),
+            anchor.getMonth(),
+            anchor.getDate(),
+          );
+          weeklyStart.setDate(
+            weeklyStart.getDate() - ((weeklyStart.getDay() + 6) % 7),
+          );
+        }
         const addRow = (key, label, sortKey, row, monthInfo = {}) => {
           const group = groups.get(key) || {
             label,
@@ -1906,16 +2154,30 @@
             let label;
             let sortKey;
             if (directorChartMode === "daily") {
-              key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-              label = date.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              });
-              sortKey = new Date(
+              const dayStart = new Date(
                 date.getFullYear(),
                 date.getMonth(),
                 date.getDate(),
-              ).getTime();
+              );
+              const dayOffset = Math.round(
+                (dayStart - weeklyStart) / 86400000,
+              );
+              if (dayOffset < 0 || dayOffset > 6) return;
+              key = `${weeklyStart.getTime()}-${dayOffset}`;
+              label = dayStart.toLocaleDateString("en-US", {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              });
+              sortKey = dayStart.getTime();
+              addRow(key, label, sortKey, row, {
+                monthKey: `${dayStart.getFullYear()}-${dayStart.getMonth()}`,
+                monthLabel: dayStart.toLocaleDateString("en-US", {
+                  month: "long",
+                  year: "numeric",
+                }),
+              });
+              return;
             } else if (directorChartMode === "weekly") {
               const weekStart = new Date(
                 date.getFullYear(),
@@ -1926,8 +2188,18 @@
                 weekStart.getDate() - ((weekStart.getDay() + 6) % 7),
               );
               const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+              const firstWeek = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                1,
+              );
+              firstWeek.setDate(
+                firstWeek.getDate() - ((firstWeek.getDay() + 6) % 7),
+              );
               key = `${monthKey}-${weekStart.getTime()}`;
-              label = "";
+              label = `Week ${Math.floor(
+                (weekStart.getTime() - firstWeek.getTime()) / 604800000,
+              ) + 1}`;
               sortKey = weekStart.getTime();
               addRow(key, label, sortKey, row, {
                 monthKey,
@@ -1940,20 +2212,131 @@
             } else {
               key = `${date.getFullYear()}-${date.getMonth()}`;
               label = date.toLocaleDateString("en-US", {
-                month: "short",
+                month: "long",
                 year: "numeric",
               });
-              sortKey = new Date(date.getFullYear(), date.getMonth(), 1).getTime();
+              sortKey = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                1,
+              ).getTime();
+              addRow(key, label, sortKey, row, {
+                monthKey: key,
+                monthLabel: label,
+              });
+              return;
             }
             addRow(key, label, sortKey, row);
           });
+          if (directorChartMode === "daily") {
+            for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
+              const day = new Date(weeklyStart);
+              day.setDate(weeklyStart.getDate() + dayOffset);
+              const key = `${weeklyStart.getTime()}-${dayOffset}`;
+              if (groups.has(key)) continue;
+              groups.set(key, {
+                label: day.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                }),
+                sortKey: day.getTime(),
+                attended: 0,
+                enrolled: 0,
+                monthKey: `${day.getFullYear()}-${day.getMonth()}`,
+                monthLabel: day.toLocaleDateString("en-US", {
+                  month: "long",
+                  year: "numeric",
+                }),
+              });
+            }
+          }
+          if (directorChartMode === "weekly") {
+            const monthKeys = new Set(
+              chartRows.map((row) => {
+                const date = new Date(row.date);
+                return `${date.getFullYear()}-${date.getMonth()}`;
+              }),
+            );
+            monthKeys.forEach((monthKey) => {
+              const [year, month] = monthKey.split("-").map(Number);
+              const monthStart = new Date(year, month, 1);
+              const monthEnd = new Date(year, month + 1, 0);
+              const firstWeek = new Date(monthStart);
+              firstWeek.setDate(
+                firstWeek.getDate() - ((firstWeek.getDay() + 6) % 7),
+              );
+              const lastWeek = new Date(monthEnd);
+              lastWeek.setDate(
+                lastWeek.getDate() - ((lastWeek.getDay() + 6) % 7),
+              );
+              for (
+                let weekStart = new Date(firstWeek);
+                weekStart <= lastWeek;
+                weekStart.setDate(weekStart.getDate() + 7)
+              ) {
+                const key = `${monthKey}-${weekStart.getTime()}`;
+                if (groups.has(key)) continue;
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekEnd.getDate() + 6);
+                groups.set(key, {
+                  label: `Week ${
+                    Math.floor(
+                      (weekStart.getTime() - firstWeek.getTime()) /
+                        604800000,
+                    ) + 1
+                  }`,
+                  sortKey: weekStart.getTime(),
+                  attended: 0,
+                  enrolled: 0,
+                  monthKey,
+                  monthLabel: monthStart.toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  }),
+                  dateRange: `${weekStart.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })}-${weekEnd.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })}`,
+                });
+              }
+            });
+          }
+          if (directorChartMode === "monthly") {
+            const years = chartRows.length
+              ? chartRows.map((row) => new Date(row.date).getFullYear())
+              : [new Date().getFullYear()];
+            const year = Math.max(...years);
+            for (let month = 0; month < 12; month += 1) {
+              const key = `${year}-${month}`;
+              if (groups.has(key)) continue;
+              const monthStart = new Date(year, month, 1);
+              const label = monthStart.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              });
+              groups.set(key, {
+                label,
+                sortKey: monthStart.getTime(),
+                attended: 0,
+                enrolled: 0,
+                monthKey: key,
+                monthLabel: label,
+              });
+            }
+          }
         }
 
         const points = [...groups.values()]
           .sort((a, b) => a.sortKey - b.sortKey)
           .map((group) => ({
             ...group,
-            value: (group.attended / group.enrolled) * 100,
+            value: group.enrolled
+              ? (group.attended / group.enrolled) * 100
+              : null,
           }));
         if (directorChartMode === "weekly") {
           let previousMonth = "";
@@ -1966,7 +2349,15 @@
             point.label = `Week ${++weekNumber}`;
           });
         }
+<<<<<<< Updated upstream
         const peak = Math.max(...points.map((point) => point.value), 0);
+=======
+        const peak = Math.max(
+          ...points.map((point) => point.value ?? -1),
+          0,
+        );
+        const strandLabel = directorStrand === "all" ? "All strands" : directorStrand;
+>>>>>>> Stashed changes
         const title =
           directorChartMode === "term"
             ? "Attendance per term"
@@ -2031,7 +2422,7 @@
         content.innerHTML = `<div class="chart-scroll"><div class="chart" style="--bar-count:${count}" role="img" aria-label="${esc(title)}"><div class="ylab"><span>100%</span><span>75%</span><span>50%</span><span>25%</span></div><div class="bars" style="--bar-count:${count}">${points
           .map(
             (point) =>
-              `<div class="col${point.value === peak ? " hi" : ""}" aria-label="${esc(point.label)}: ${point.value.toFixed(1)}% attendance"><i data-h="${point.value.toFixed(1)}"><em>${point.value.toFixed(1)}%</em></i></div>`,
+              `<div class="col${point.value === peak ? " hi" : ""}" aria-label="${esc(point.label)}: ${point.value == null ? "No data" : `${point.value.toFixed(1)}% attendance`}"><i data-h="${point.value ?? 0}">${point.value == null ? "" : `<em>${point.value.toFixed(1)}%</em>`}</i></div>`,
           )
           .join("")}</div></div>${monthBandMarkup}<div class="xlab" style="--bar-count:${count}">${points
           .map((point) => `<span>${esc(point.label)}</span>`)
@@ -2368,6 +2759,9 @@
       }
 
       VIEWS.director = (v) => {
+        // ================================================================
+        // Director Overview
+        // ================================================================
         if (v === "home") {
           return (
             head(
@@ -2379,11 +2773,20 @@
 <section class="panel ledger"><div><small>Overall attendance</small><b id="overall-attendance">--</b><span>Weighted from professor class reports</span></div>
 <div><small>Total students</small><b style="color:var(--ultra)">1,000</b><span>Enrolled across SHS</span></div>
 <div><small>Tardiness rate</small><b id="tardiness-rate" style="color:var(--warn)">--</b><span>Late check-ins as share of enrollment</span></div>
+<<<<<<< Updated upstream
 <div><small>At-risk students</small><b style="color:var(--bad)">124</b><span>Nearing absence threshold</span></div>
 <div><small>Active sessions</small><b style="color:var(--ultra)">12</b><span><span class="pulse" style="color:var(--ok)"></span>Classes ongoing now</span></div></section>
+=======
+<div><small>At-risk students</small><b id="at-risk-students" style="color:var(--bad)">--</b><span>Nearing absence threshold</span></div>
+<div><small>Active sessions</small><b id="active-sessions" style="color:var(--ultra)">--</b><span id="active-sessions-note" class="active-session-note inactive">No active session</span></div></section>
+>>>>>>> Stashed changes
 <section class="panel pad" id="director-chart"><div class="chart-toolbar"><div class="chart-heading"><h2 class="sec" id="director-chart-title">Weekly attendance</h2><div class="weekly-month-control" id="weekly-month-control" hidden><label for="weekly-month">Month</label><select class="pick" id="weekly-month" aria-label="Weekly attendance month" onchange="setDirectorMonth(this.value)"><option value="all">All months</option></select></div></div><div class="chart-modes" role="group" aria-label="Attendance chart period"><button class="chart-mode" type="button" data-chart-mode="daily" aria-pressed="false" onclick="setDirectorChartMode('daily')">Daily</button><button class="chart-mode" type="button" data-chart-mode="weekly" aria-pressed="true" onclick="setDirectorChartMode('weekly')">Weekly</button><button class="chart-mode" type="button" data-chart-mode="monthly" aria-pressed="false" onclick="setDirectorChartMode('monthly')">Monthly</button><button class="chart-mode" type="button" data-chart-mode="term" aria-pressed="false" onclick="setDirectorChartMode('term')">Per term</button></div></div><div id="director-chart-content" aria-live="polite"></div></section>`
           );
         }
+        /* Attendance Insights */
+        // ================================================================
+        // Insights
+        // ================================================================
         if (v === "insights")
           return (
             head(
@@ -2392,13 +2795,21 @@
             ) +
             `<p class="insight-source">Prototype insights use attendance records; scheduled snapshots are saved in this browser.</p><div class="insight-toolbar"><button class="btn ghost" type="button" onclick="showCurrentDirectorInsights()">Today</button><div class="insight-date-nav"><button class="btn ghost insight-date-step" type="button" aria-label="Previous day" title="Previous day" onclick="shiftDirectorInsightDate(-1)"><i class="ph ph-caret-left"></i></button><label class="insight-date">View date<input id="director-insight-date" type="date" onchange="setDirectorInsightDate(this.value)"></label><button class="btn ghost insight-date-step" id="director-insight-next" type="button" aria-label="Next day" title="Next day" onclick="shiftDirectorInsightDate(1)"><i class="ph ph-caret-right"></i></button></div></div><div id="director-insight-content" aria-live="polite"></div>`
           );
+        /* Class Report */
+        // ================================================================
+        // Class Reports
+        // ================================================================
         if (v === "reports")
           return (
             head(
               "Export Reports",
               "Share term results with the school board.",
             ) +
+<<<<<<< Updated upstream
             `<div class="panel center"><i class="ph-duotone ph-file-pdf"></i><h3>Executive summary</h3><p>A PDF with the selected attendance chart, summary rates and professor class records.</p><button class="btn full" type="button" onclick="openDirectorReportDialog()"><i class="ph-bold ph-download-simple"></i>Generate and download PDF</button></div>`
+=======
+            `<button type="button" class="btn" onclick="openFormalReports(true)">Manage attendance reports</button><div class="panel center"><i class="ph-duotone ph-file-pdf"></i><h3>Executive summary</h3><p>A PDF with the selected attendance chart, summary rates and professor class records.</p><button class="btn full export-download-action" type="button" onclick="openDirectorReportDialog()"><i class="ph-bold ph-download-simple"></i>Generate and download PDF</button></div>`
+>>>>>>> Stashed changes
           );
       };
 
@@ -2447,4 +2858,9 @@
       console.log("Supabase connected!");
     </script>
   </body>
+
+  <!-- ============================================================
+       MOBILE-RESPONSIVE CONFIGURATION
+       Stylesheet: director-dashboard.css
+       ============================================================ -->
 </html>
